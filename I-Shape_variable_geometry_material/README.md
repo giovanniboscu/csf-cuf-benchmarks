@@ -147,7 +147,7 @@ Consequently, CSF–CUF and FEM3D represent the same physical problem through di
 
 The three physical CSF domains remain unchanged during finite element mesh refinement.
 
-The FEM3D driver generates the solid mesh and evaluates the CSF geometry and constitutive properties to construct the corresponding finite element approximation. All six selected references use 320 × 8 × 8 subdivisions (107,520 H8 elements, 122,943 nodes). PV and TV axial refinement was checked at 80, 160 and 320; PC currently has the selected 320 reference only. Transverse refinement remains a separate check.
+The FEM3D driver generates the solid mesh and evaluates the CSF geometry and constitutive properties to construct the corresponding finite element approximation. All six selected references use 320 × 8 × 8 subdivisions (107,520 H8 elements, 122,943 nodes). PV and TV axial refinement was checked at 80, 160 and 320; PC currently has the selected 320 reference only.
 
 ## Numerical results
 
