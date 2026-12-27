@@ -1,0 +1,38 @@
+{
+  "case_name": "torsion_PC",
+  "changed_or_unreadable_inputs_at_checkpoint": [],
+  "checkpoint": {
+    "name": "torsion_PC_eq2.cuf.npz",
+    "sha256": "2121a8fd9e756a459ac3185a7cd8505b67125041258d8e646bed458f6c38e1bf"
+  },
+  "effective_quadrature": {
+    "longitudinal_gauss_order": 34,
+    "section_gauss_order": 22
+  },
+  "equilibration_iterations": 2,
+  "inputs": {
+    "case": {
+      "name": "torsion_PC.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/cases/torsion_PC.yaml",
+      "sha256": "615345ade2d8a7e9aacaaa07defe11f3e090842b1c93c84b09f0918283b143d2"
+    },
+    "model": {
+      "name": "double_t_PC.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/models/double_t_PC.yaml",
+      "sha256": "69d9cd3c2584ee88580d1c9aca8b1a513e106f51b72c7a71f942db33737a1864"
+    },
+    "problem": {
+      "name": "torsion_PC.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/problem/torsion_PC.yaml",
+      "sha256": "7e07971db6cdb7fa6e9b2cf325542a7fe7a6fcb96cc57f7b50ab17fd8d7a151b"
+    }
+  },
+  "schema": "csf-cuf-checkpoint-manifest-v1",
+  "scope": "Top-level input YAML files; transitive dependencies are not fingerprinted.",
+  "software": {
+    "cuf_python_source_tree_sha256": "49a395a02dd23a156c972f6733833d934f70c1f9a156e870eeb1e59cf962082b",
+    "numpy": "2.4.6",
+    "python": "3.13.12",
+    "scipy": "1.15.3"
+  }
+}

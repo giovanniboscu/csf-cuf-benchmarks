@@ -1,0 +1,38 @@
+{
+  "case_name": "bending_PV_N18_E2_P6",
+  "changed_or_unreadable_inputs_at_checkpoint": [],
+  "checkpoint": {
+    "name": "bending_PV_N18_E2_P6_eq1.cuf.npz",
+    "sha256": "7242215df32da6d6acd6779e84ba57955f06b41bb7b1525c95093427753c1eb7"
+  },
+  "effective_quadrature": {
+    "longitudinal_gauss_order": 30,
+    "section_gauss_order": 19
+  },
+  "equilibration_iterations": 1,
+  "inputs": {
+    "case": {
+      "name": "bending_PV_N18_E2_P6.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/cases/longitudinal_FE/bending_PV_N18_E2_P6.yaml",
+      "sha256": "937f5951bf363aa904ed21d8d77389dc91b11fb8a44fa8c1ad4773c956c20e94"
+    },
+    "model": {
+      "name": "double_t_PV.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/models/double_t_PV.yaml",
+      "sha256": "d3c49018deed3592afec4c746e756df2d573367a0ecb16a54194b45de633e1ed"
+    },
+    "problem": {
+      "name": "bending_PV.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/problem/bending_PV.yaml",
+      "sha256": "1f1f32c68a723b79854d5f20b7aadcb5144f32894f28054f94056d7f5fdd175a"
+    }
+  },
+  "schema": "csf-cuf-checkpoint-manifest-v1",
+  "scope": "Top-level input YAML files; transitive dependencies are not fingerprinted.",
+  "software": {
+    "cuf_python_source_tree_sha256": "49a395a02dd23a156c972f6733833d934f70c1f9a156e870eeb1e59cf962082b",
+    "numpy": "2.4.6",
+    "python": "3.13.12",
+    "scipy": "1.15.3"
+  }
+}

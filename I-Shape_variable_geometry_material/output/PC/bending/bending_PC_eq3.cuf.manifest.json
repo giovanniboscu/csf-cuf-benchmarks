@@ -1,0 +1,38 @@
+{
+  "case_name": "bending_PC",
+  "changed_or_unreadable_inputs_at_checkpoint": [],
+  "checkpoint": {
+    "name": "bending_PC_eq3.cuf.npz",
+    "sha256": "f73b296f81e51e1dd424382e452187caccd76e32b5987e7d0cd05fd96ab32ca6"
+  },
+  "effective_quadrature": {
+    "longitudinal_gauss_order": 31,
+    "section_gauss_order": 19
+  },
+  "equilibration_iterations": 3,
+  "inputs": {
+    "case": {
+      "name": "bending_PC.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/cases/bending_PC.yaml",
+      "sha256": "3942ca660b4f341ee3ae596e4b2a14e038ec1d03f4a053b851b17ab3064a013d"
+    },
+    "model": {
+      "name": "double_t_PC.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/models/double_t_PC.yaml",
+      "sha256": "69d9cd3c2584ee88580d1c9aca8b1a513e106f51b72c7a71f942db33737a1864"
+    },
+    "problem": {
+      "name": "bending_PC.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/I-Shape_variable_geometry_material/problem/bending_PC.yaml",
+      "sha256": "ad4abb06591eb859591aadae6cc96c5225c699f9372342a9516ee72365fa4626"
+    }
+  },
+  "schema": "csf-cuf-checkpoint-manifest-v1",
+  "scope": "Top-level input YAML files; transitive dependencies are not fingerprinted.",
+  "software": {
+    "cuf_python_source_tree_sha256": "49a395a02dd23a156c972f6733833d934f70c1f9a156e870eeb1e59cf962082b",
+    "numpy": "2.4.6",
+    "python": "3.13.12",
+    "scipy": "1.15.3"
+  }
+}

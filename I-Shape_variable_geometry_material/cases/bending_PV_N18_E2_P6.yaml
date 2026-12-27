@@ -1,0 +1,32 @@
+# PV bending: same CSF geometry, variable material, loads and constraints
+# as cases/bending_PV.yaml; only the longitudinal discretization is changed.
+case:
+  name: bending_PV_N18_E2_P6
+
+problem:
+  yaml: ../../problem/bending_PV.yaml
+  adapter: csf.cuf.adapters.problem.surface_halfwave_transverse_supported
+
+cuf:
+  basis: scaled_maclaurin
+  order: 18
+
+longitudinal:
+  method: finite_element
+  elements: 2
+  basis: lagrange
+  order: 6
+  gauss_order: 30
+  material_polynomial_degree: 3
+
+section_integration:
+  method: fixed_gauss_polygon
+  gauss_order: 6
+
+solver:
+  equilibration:
+    iterations: [1]
+
+output:
+  adapter: csf.cuf.adapters.output.displacement_post
+  directory: ../../output/PV/longitudinal_FE/bending_N18_E2_P6
