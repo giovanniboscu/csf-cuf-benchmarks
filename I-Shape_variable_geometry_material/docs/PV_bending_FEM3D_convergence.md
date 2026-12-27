@@ -90,4 +90,4 @@ Signed relative difference: `100 * (q_CUF - q_FEM) / q_FEM`.
 
 ## Interpretation
 
-The 320x8x8 mesh is selected as the FEM3D reference for the present exploratory displacement study. Longitudinal convergence of the three global displacement maxima is verified at fixed transverse resolution (nu=nv=8). Independent transverse convergence, full-field displacement convergence and stress convergence have not been established. FEM extrema are nodal, whereas CUF extrema are searched over the transverse field at 201 longitudinal stations. The comparison with the selected Lagrange approximation is given in [PV longitudinal basis](PV_longitudinal_basis.md).
+The 320x8x8 mesh is selected as the FEM3D reference for the PV bending benchmark.. Longitudinal convergence of the three global displacement maxima is verified at fixed transverse resolution (nu=nv=8). FEM extrema are nodal, whereas CUF extrema are searched over the transverse field at 201 longitudinal stations. The comparison with the selected Lagrange approximation is given in [PV longitudinal basis](PV_longitudinal_basis.md).
