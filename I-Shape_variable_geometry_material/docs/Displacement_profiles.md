@@ -14,9 +14,9 @@ Let $Z$ be the longitudinal coordinate in the CSF model and let $s=Z/L$, with $L
 
 | Model | Cross-sectional geometry | Young's modulus $E$ [MPa] | Poisson's ratio $\nu$ |
 |---|---|---|---:|
-| PC — Prismatic, Constant material | Constant web height: 100 mm | 71,700 in all three domains | 0.3 |
-| PV — Prismatic, Variable material | Constant web height: 100 mm | Varies along the axis according to the three laws below | 0.3 |
-| TV — Tapered, Variable material | Web height decreases linearly from 100 to 70 mm | Same three laws as PV | 0.3 |
+| PC - Prismatic, Constant material | Constant web height: 100 mm | 71,700 in all three domains | 0.3 |
+| PV - Prismatic, Variable material | Constant web height: 100 mm | Varies along the axis according to the three laws below | 0.3 |
+| TV - Tapered, Variable material | Web height decreases linearly from 100 to 70 mm | Same three laws as PV | 0.3 |
 
 The flange width is $200/3$ mm (approximately 66.667 mm), the flange thickness is 25 mm and the web thickness is 25 mm in all three models. These dimensions remain constant along the beam in TV as well as in PC and PV.
 
@@ -81,7 +81,7 @@ python compare_displacement_tables.py fem \
 
 Increasing the transverse order from 18 to 20 produces only a small change in the extrema. In particular, the relative difference in the transverse component $u_y$ remains above the 5% working comparison criterion. Changing the longitudinal approximation to Lagrange at the original transverse order $N=18$ reduces the differences in all three quantities.
 
-Two uniform longitudinal finite elements of polynomial degree six (E2 P6) are adopted for TV bending and torsion. Refinement to three elements at fixed degree and transverse order changes the reported extrema by at most 0.015192% in bending and 0.008969% in torsion, below the adopted 0.1% refinement criterion. The calculations and criteria are documented in [Sections 6.1–6.3 of the CSF–CUF reproducibility document](CSF_CUF_reproducibility.md#61-tv--investigate-the-influence-of-transverse-order).
+Two uniform longitudinal finite elements of polynomial degree six (E2 P6) are adopted for TV bending and torsion. Refinement to three elements at fixed degree and transverse order changes the reported extrema by at most 0.015192% in bending and 0.008969% in torsion, below the adopted 0.1% refinement criterion. The calculations and criteria are documented in [Sections 6.1–6.3 of the CSF–CUF reproducibility document](CSF_CUF_reproducibility.md#61-tv---investigate-the-influence-of-transverse-order).
 
 The Lagrange configuration is subsequently applied to PV, where both longitudinal approximations can be compared under identical physical conditions. Thus PC retains Navier, while PV and TV use Lagrange in the three-model comparison. The independent PV comparison includes both bases.
 

@@ -1,4 +1,4 @@
-# FEM3D convergence — PV bending
+# FEM3D convergence - PV bending
 
 ## Model and scope
 

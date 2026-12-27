@@ -10,9 +10,9 @@ This study is part of the PC–PV–TV benchmark and uses the PV model.
 
 ## Physical model and problems
 
-- [CSF model: double_t_PV.yaml](../models/double_t_PV.yaml) — prismatic I-section, span 1000 mm, top flange, web and bottom flange; longitudinally varying Young's modulus with constant Poisson ratio.
-- [Bending problem](../problem/bending_PV.yaml) — surface half-wave transverse loading and supports.
-- [Torsion problem](../problem/torsion_PV.yaml) — half-wave pair of line loads and supports.
+- [CSF model: double_t_PV.yaml](../models/double_t_PV.yaml) - prismatic I-section, span 1000 mm, top flange, web and bottom flange; longitudinally varying Young's modulus with constant Poisson ratio.
+- [Bending problem](../problem/bending_PV.yaml) - surface half-wave transverse loading and supports.
+- [Torsion problem](../problem/torsion_PV.yaml) - half-wave pair of line loads and supports.
 
 Both solvers use these same CSF and physical problem definitions. Displacements are dimensional (mm) with the benchmark's paper-axis convention: ux = −uz_solver, uy = uy_solver, uz = ux_solver.
 

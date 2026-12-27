@@ -131,7 +131,7 @@ for m in PV TV; do
 done
 ```
 
-### Bending — dimensional extrema [mm]
+### Bending - dimensional extrema [mm]
 
 | Model / nx | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
@@ -149,7 +149,7 @@ done
 | TV / 80 → 160 | 0.2066 | 0.1862 | 0.1980 |
 | TV / 160 → 320 | 0.0535 | 0.0466 | 0.0495 |
 
-### Torsion — dimensional extrema [mm]
+### Torsion - dimensional extrema [mm]
 
 | Model / nx | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|

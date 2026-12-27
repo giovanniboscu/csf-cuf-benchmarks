@@ -1,4 +1,4 @@
-# Torsion — refinement comparison
+# Torsion - refinement comparison
 
 Reference: `output/TV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt`
 

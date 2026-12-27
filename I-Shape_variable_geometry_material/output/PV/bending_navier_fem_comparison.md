@@ -1,4 +1,4 @@
-# Bending — fem comparison
+# Bending - fem comparison
 
 Reference: `output/PV/fem_bending/320_8_8/displacement.txt`
 

@@ -37,8 +37,8 @@ fig.savefig(out/'geometry.png',dpi=180,bbox_inches='tight');plt.close(fig)
 
 s=np.linspace(0,1,401)
 fig,ax=plt.subplots(figsize=(8,4.6))
-ax.plot(s,np.full_like(s,71.7),ls=':',lw=2,color='black',label='PC — all domains')
-for c,y,label in zip(colors,[71.7*(1-.4*s**3),71.7*(1-.28*s**2),71.7*(1-1.2*s*(1-s))],['PV/TV — top flange','PV/TV — web','PV/TV — bottom flange']):
+ax.plot(s,np.full_like(s,71.7),ls=':',lw=2,color='black',label='PC - all domains')
+for c,y,label in zip(colors,[71.7*(1-.4*s**3),71.7*(1-.28*s**2),71.7*(1-1.2*s*(1-s))],['PV/TV - top flange','PV/TV - web','PV/TV - bottom flange']):
     ax.plot(s,y,color=c,lw=2,label=label)
 ax.set(xlim=(0,1),ylim=(40,75),xlabel='Normalized longitudinal coordinate x/L',ylabel="Young’s modulus E [GPa]")
 ax.grid(alpha=.22);ax.legend(loc='lower left',frameon=False);fig.tight_layout()

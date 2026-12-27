@@ -27,9 +27,9 @@ Three configurations are considered, progressively introducing material and geom
 
 | Model | Geometry | Young's modulus E | CSF model |
 |---|---|---|---|
-| PC — Prismatic Constant | Constant | 71,700 MPa | [double_t_PC.yaml](models/double_t_PC.yaml) |
-| PV — Prismatic Variable | Constant | Domain-specific laws along the beam axis | [double_t_PV.yaml](models/double_t_PV.yaml) |
-| TV — Tapered Variable | Web height decreases linearly from 100 to 70 mm | Same laws as PV | [double_t_TV.yaml](models/double_t_TV.yaml) |
+| PC - Prismatic Constant | Constant | 71,700 MPa | [double_t_PC.yaml](models/double_t_PC.yaml) |
+| PV - Prismatic Variable | Constant | Domain-specific laws along the beam axis | [double_t_PV.yaml](models/double_t_PV.yaml) |
+| TV - Tapered Variable | Web height decreases linearly from 100 to 70 mm | Same laws as PV | [double_t_TV.yaml](models/double_t_TV.yaml) |
 
 Each configuration is investigated under bending and torsional loading.
 
@@ -122,12 +122,12 @@ Additional configurations are retained to document the transition from Navier to
 
 | Investigation | Case file |
 |---|---|
-| PV bending — Navier N18 | [bending_PV.yaml](cases/bending_PV.yaml) |
-| PV torsion — Navier N21 | [torsion_PV.yaml](cases/torsion_PV.yaml) |
-| TV bending — Navier N18 | [bending_TV.yaml](cases/bending_TV.yaml) |
-| TV bending — Navier N20 | [bending_TV_N20.yaml](cases/bending_TV_N20.yaml) |
-| TV bending — Lagrange refinement | [bending_TV_N18_E3_P6.yaml](cases/longitudinal_FE/bending_TV_N18_E3_P6.yaml) |
-| TV torsion — Lagrange refinement | [torsion_TV_N21_E3_P6.yaml](cases/longitudinal_FE/torsion_TV_N21_E3_P6.yaml) |
+| PV bending - Navier N18 | [bending_PV.yaml](cases/bending_PV.yaml) |
+| PV torsion - Navier N21 | [torsion_PV.yaml](cases/torsion_PV.yaml) |
+| TV bending - Navier N18 | [bending_TV.yaml](cases/bending_TV.yaml) |
+| TV bending - Navier N20 | [bending_TV_N20.yaml](cases/bending_TV_N20.yaml) |
+| TV bending - Lagrange refinement | [bending_TV_N18_E3_P6.yaml](cases/longitudinal_FE/bending_TV_N18_E3_P6.yaml) |
+| TV torsion - Lagrange refinement | [torsion_TV_N21_E3_P6.yaml](cases/longitudinal_FE/torsion_TV_N21_E3_P6.yaml) |
 
 These investigations support the selection of the final numerical configurations without increasing the number of physical CSF domains.
 
@@ -221,7 +221,7 @@ This document describes:
 - Numerical displacement results.
 - Recorded computational performance.
 
-### PV longitudinal basis — independent numerical study
+### PV longitudinal basis - independent numerical study
 
 **[Prismatic variable material: Navier vs Lagrange](docs/PV_longitudinal_basis.md)**
 
@@ -229,15 +229,15 @@ This page documents the two longitudinal approximations of the same PV physical 
 
 ### Longitudinal displacement profiles
 
-[Figure reproduction and displacement profile analysis](docs/Displacement_profiles.md) — 24 WebP figures, sampling procedure and relative profile errors.
+[Figure reproduction and displacement profile analysis](docs/Displacement_profiles.md) - 24 WebP figures, sampling procedure and relative profile errors.
 
 ### Overall PC–PV–TV comparison
 
-[Displacement accuracy and computational performance](docs/PC_PV_TV_comparison.md) — selected configurations, global extrema, longitudinal profiles and measured execution times.
+[Displacement accuracy and computational performance](docs/PC_PV_TV_comparison.md) - selected configurations, global extrema, longitudinal profiles and measured execution times.
 
 ### Additional convergence record
 
-[PV bending FEM3D convergence](docs/PV_bending_FEM3D_convergence.md) — axial mesh refinement data.
+[PV bending FEM3D convergence](docs/PV_bending_FEM3D_convergence.md) - axial mesh refinement data.
 
 The documents are cross-referenced to maintain a consistent description of the shared physical problems and numerical solutions. Solution checkpoints and plots may need to be regenerated locally if not tracked in Git; the reproducibility commands do not depend on storing large binary files in the repository.
 

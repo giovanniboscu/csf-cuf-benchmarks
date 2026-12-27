@@ -1,4 +1,4 @@
-# Bending — refinement comparison
+# Bending - refinement comparison
 
 Reference: `output/TV/longitudinal_FE/bending_N18_E2_P6/displacement.txt`
 

@@ -1,4 +1,4 @@
-# Torsion — fem comparison
+# Torsion - fem comparison
 
 Reference: `output/PC/fem_torsion/320_8_8/displacement.txt`
 

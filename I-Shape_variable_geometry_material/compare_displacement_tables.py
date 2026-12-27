@@ -58,7 +58,7 @@ def pc_paper_check(path):
         legacy = (2.291586, 4.936618, 4.672079)
         published = (2.293, 4.939, 4.675)
         table, equation, order = 10, "6.5", 21
-    print(f"# PC {kind} — Carrera–Giunta (2010), Table {table}, N={order}")
+    print(f"# PC {kind} - Carrera–Giunta (2010), Table {table}, N={order}")
     print(f"\nInput: `{path}`")
     print(f"\nReference: a={a:g} mm, b={b:.12g} mm, L={length:g} mm, E={young:g} MPa, load amplitude={amplitude:g}.")
     print(f"\nEquation ({equation}): normalization factor = {factor:.12g} 1/mm; reference displacement = {1/factor:.12g} mm.")
@@ -116,7 +116,7 @@ def main():
         parser.error(str(exc))
 
     labels = [h.replace("|", r"\|") for h in headers]
-    print(f"# {HEADERS[headers].capitalize()} — {args.mode} comparison")
+    print(f"# {HEADERS[headers].capitalize()} - {args.mode} comparison")
     print(f"\nReference: `{args.reference}`")
     print(f"\nThreshold: absolute percentage difference < {threshold:g}% for every component.")
     print("\n## Global displacement extrema [mm]\n")

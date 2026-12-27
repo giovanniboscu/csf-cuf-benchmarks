@@ -16,9 +16,9 @@ CSF describes the physical section geometry and material as functions of the lon
 
 | Model | CSF model file | Geometry | Young's modulus |
 |---|---|---|---|
-| PC — prismatic, constant material | [double_t_PC.yaml](../models/double_t_PC.yaml) | Constant | Constant |
-| PV — prismatic, variable material | [double_t_PV.yaml](../models/double_t_PV.yaml) | Identical to PC | Variable along the axis |
-| TV — tapered, variable material | [double_t_TV.yaml](../models/double_t_TV.yaml) | Variable along the axis | Identical laws to PV |
+| PC - prismatic, constant material | [double_t_PC.yaml](../models/double_t_PC.yaml) | Constant | Constant |
+| PV - prismatic, variable material | [double_t_PV.yaml](../models/double_t_PV.yaml) | Identical to PC | Variable along the axis |
+| TV - tapered, variable material | [double_t_TV.yaml](../models/double_t_TV.yaml) | Variable along the axis | Identical laws to PV |
 
 The span L is 1000 mm. The flange width b is 200/3 mm (approximately 66.667 mm), the flange thickness and web thickness are both 25 mm, and the clear web height a is 100 mm in PC and PV. The initial geometry of TV is identical to PC; its clear web height decreases linearly to 70 mm. Thus the overall section height decreases from 150 to 120 mm, while the flange width and thickness and the web thickness are unchanged. The number of CSF domains remains three.
 
@@ -163,7 +163,7 @@ The adopted convergence criterion is Δ < 0.1% for each component. This criterio
 
 The FEM3D report paths and the commands to generate them are given in [FEM3D_reproducibility.md](FEM3D_reproducibility.md). The reference mesh is 320 × 8 × 8 (107,520 H8 elements). Its axial refinement is documented for PV and TV.
 
-## 4. PC — validation of the constant-section model
+## 4. PC - validation of the constant-section model
 
 ### 4.1 Compute the dimensional solution
 
@@ -179,12 +179,12 @@ cat output/PC/torsion/displacement_eq3.txt
 
 The expected global extrema in mm are:
 
-| PC bending — report | ux_max | \|uy\|_max | uz_max |
+| PC bending - report | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [CSF–CUF EQ3](../output/PC/bending/displacement_eq3.txt) | 6.960042160e-01 | 5.222262640e-03 | 1.502563791e-01 |
 | [FEM3D](../output/PC/fem_bending/320_8_8/displacement.txt) | 6.968127015e-01 | 5.280483913e-03 | 1.502046147e-01 |
 
-| PC torsion — report | \|ux\|_max | \|uy\|_max | uz_max |
+| PC torsion - report | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [CSF–CUF EQ3](../output/PC/torsion/displacement_eq3.txt) | 5.905966764e-03 | 1.272279925e-02 | 1.204097897e-03 |
 | [FEM3D](../output/PC/fem_torsion/320_8_8/displacement.txt) | 6.035189730e-03 | 1.307163832e-02 | 1.252506047e-03 |
@@ -239,7 +239,7 @@ python compare_displacement_tables.py pc-paper output/PC/torsion/displacement_eq
 
 The `pc-paper` mode implements the two equations with the PC parameters defined above and prints the dimensional inputs, reference displacement, dimensionless quantities and table multipliers.
 
-**Bending — Table 9, N = 18, l/a = 10**
+**Bending - Table 9, N = 18, l/a = 10**
 
 | Source | 10 ux* max | 1000 abs(uy*) max | 100 uz* max |
 |---|---:|---:|---:|
@@ -247,7 +247,7 @@ The `pc-paper` mode implements the two equations with the PC parameters defined 
 | Reference obtained with [carrera_post](../output/PC/bending/table9_style_eq3.txt) | 4.050879 | 3.039452 | 8.745212 |
 | Carrera–Giunta (2010), N18 | 4.051 | 3.040 | 8.745 |
 
-**Torsion — Table 10, N = 21, l/a = 10**
+**Torsion - Table 10, N = 21, l/a = 10**
 
 | Source | 10 abs(ux*) max | 10 abs(uy*) max | 100 uz* max |
 |---|---:|---:|---:|
@@ -288,30 +288,30 @@ The script computes the signed differences according to Section 3.2 and generate
 
 The generated Markdown contains the following differences:
 
-| PC bending — difference [%] | ux_max | \|uy\|_max | uz_max |
+| PC bending - difference [%] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | Navier | -0.116 | -1.103 | +0.034 |
 
-| PC torsion — difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
+| PC torsion - difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | Navier | -2.141 | -2.669 | -3.865 |
 
 Both PC calculations satisfy the dimensional comparison criterion. These results establish the starting reference for material and geometry variation.
 
-## 5. PV — influence of material variation
+## 5. PV - influence of material variation
 
 The geometry and load/support definitions of PC are retained; only the Young's modulus functions change as described in Section 1. Initially the same longitudinal Navier basis is retained, allowing the material variation to be investigated without changing the numerical approximation.
 
 ### 5.1 Bending, Navier N18
 
-- [bending_PV.yaml](../cases/bending_PV.yaml) — [dimensional report](../output/PV/bending/displacement_eq3.txt).
+- [bending_PV.yaml](../cases/bending_PV.yaml) - [dimensional report](../output/PV/bending/displacement_eq3.txt).
 
 ```bash
 time csf-cuf cases/bending_PV.yaml
 cat output/PV/bending/displacement_eq3.txt
 ```
 
-| PV bending — dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
+| PV bending - dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [Navier](../output/PV/bending/displacement_eq3.txt) | 8.227142718e-1 | 6.577604687e-3 | 1.831437215e-1 |
 | [FEM3D](../output/PV/fem_bending/320_8_8/displacement.txt) | 8.265480527e-1 | 6.874696133e-3 | 1.848110668e-1 |
@@ -323,20 +323,20 @@ python compare_displacement_tables.py fem \
   | tee output/PV/bending_navier_fem_comparison.md
 ```
 
-| PV bending — difference [%] | ux_max | \|uy\|_max | uz_max |
+| PV bending - difference [%] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | Navier | -0.464 | -4.322 | -0.902 |
 
 ### 5.2 Torsion, Navier N21
 
-- [torsion_PV.yaml](../cases/torsion_PV.yaml) — [dimensional report](../output/PV/torsion/displacement_eq3.txt).
+- [torsion_PV.yaml](../cases/torsion_PV.yaml) - [dimensional report](../output/PV/torsion/displacement_eq3.txt).
 
 ```bash
 time csf-cuf cases/torsion_PV.yaml
 cat output/PV/torsion/displacement_eq3.txt
 ```
 
-| PV torsion — dimensional report [mm] | \|ux\|_max | \|uy\|_max | uz_max |
+| PV torsion - dimensional report [mm] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [Navier](../output/PV/torsion/displacement_eq3.txt) | 6.784205265e-3 | 1.572791943e-2 | 1.495919672e-3 |
 | [FEM3D](../output/PV/fem_torsion/320_8_8/displacement.txt) | 7.013269604e-3 | 1.630937883e-2 | 1.495289670e-3 |
@@ -348,7 +348,7 @@ python compare_displacement_tables.py fem \
   | tee output/PV/torsion_navier_fem_comparison.md
 ```
 
-| PV torsion — difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
+| PV torsion - difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | Navier | -3.266 | -3.565 | +0.042 |
 
@@ -356,12 +356,12 @@ The three extrema satisfy the 5% comparison criterion in both PV problems. This 
 
 ## 6. Numerical results
 
-### 6.1 TV — investigate the influence of transverse order
+### 6.1 TV - investigate the influence of transverse order
 
 In TV, the geometry varies along the beam as well as the material. The initial TV bending calculation uses the same longitudinal Navier approximation as in PC and PV. In bending, the N18 result is compared with the FEM3D reference and the transverse order is then increased to N20. This isolates the influence of the transverse approximation at fixed longitudinal basis.
 
-- [bending_TV.yaml](../cases/bending_TV.yaml) — [dimensional report](../output/TV/bending/displacement_eq3.txt).
-- [bending_TV_N20.yaml](../cases/bending_TV_N20.yaml) — [dimensional report](../output/TV/bending_N20/displacement_eq3.txt).
+- [bending_TV.yaml](../cases/bending_TV.yaml) - [dimensional report](../output/TV/bending/displacement_eq3.txt).
+- [bending_TV_N20.yaml](../cases/bending_TV_N20.yaml) - [dimensional report](../output/TV/bending_N20/displacement_eq3.txt).
 
 ```bash
 time csf-cuf cases/bending_TV.yaml
@@ -371,7 +371,7 @@ time csf-cuf cases/bending_TV_N20.yaml
 cat output/TV/bending_N20/displacement_eq3.txt
 ```
 
-| TV bending — dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
+| TV bending - dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [Navier N18](../output/TV/bending/displacement_eq3.txt) | 1.069662447 | 7.599817344e-3 | 2.211802241e-1 |
 | [Navier N20](../output/TV/bending_N20/displacement_eq3.txt) | 1.069969215 | 7.608342129e-3 | 2.212056783e-1 |
@@ -385,14 +385,14 @@ python compare_displacement_tables.py fem \
   | tee output/TV/bending_navier_fem_comparison.md
 ```
 
-| TV bending — difference [%] | ux_max | \|uy\|_max | uz_max |
+| TV bending - difference [%] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | Navier N18 | -2.277 | -6.589 | +3.933 |
 | Navier N20 | -2.249 | -6.484 | +3.945 |
 
 The increase from N18 to N20 has little effect on the displacement extrema. In particular, the magnitude of the uy difference remains above 6%. Increasing the transverse order alone does not resolve the discrepancy with FEM3D.
 
-### 6.2 TV — change the longitudinal approximation to Lagrange
+### 6.2 TV - change the longitudinal approximation to Lagrange
 
 For constant geometry and material, a half-wave loading is compatible with the restricted longitudinal displacement shapes used in the PC Navier solution. When the geometry and material vary along the member, the resulting displacement distribution need not follow these same shapes. The longitudinal approximation can therefore be a limiting factor even when the transverse expansion is increased.
 
@@ -402,14 +402,14 @@ The comparison is between two different longitudinal discretizations, not betwee
 
 **Bending**
 
-- [bending_TV_N18_E2_P6.yaml](../cases/longitudinal_FE/bending_TV_N18_E2_P6.yaml) — [dimensional report](../output/TV/longitudinal_FE/bending_N18_E2_P6/displacement.txt).
+- [bending_TV_N18_E2_P6.yaml](../cases/longitudinal_FE/bending_TV_N18_E2_P6.yaml) - [dimensional report](../output/TV/longitudinal_FE/bending_N18_E2_P6/displacement.txt).
 
 ```bash
 time csf-cuf cases/longitudinal_FE/bending_TV_N18_E2_P6.yaml
 cat output/TV/longitudinal_FE/bending_N18_E2_P6/displacement.txt
 ```
 
-| TV bending — dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
+| TV bending - dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [E2 P6](../output/TV/longitudinal_FE/bending_N18_E2_P6/displacement.txt) | 1.093292900 | 8.057293726e-3 | 2.128312845e-1 |
 | [FEM3D](../output/TV/fem_bending/320_8_8/displacement.txt) | 1.094585785 | 8.135913688e-3 | 2.128107558e-1 |
@@ -423,7 +423,7 @@ python compare_displacement_tables.py fem \
   | tee output/TV/bending_fem_comparison.md
 ```
 
-| TV bending — difference [%] | ux_max | \|uy\|_max | uz_max |
+| TV bending - difference [%] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | Navier N18 | -2.277 | -6.589 | +3.933 |
 | Navier N20 | -2.249 | -6.484 | +3.945 |
@@ -431,14 +431,14 @@ python compare_displacement_tables.py fem \
 
 **Torsion**
 
-- [torsion_TV_N21_E2_P6.yaml](../cases/longitudinal_FE/torsion_TV_N21_E2_P6.yaml) — [dimensional report](../output/TV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt).
+- [torsion_TV_N21_E2_P6.yaml](../cases/longitudinal_FE/torsion_TV_N21_E2_P6.yaml) - [dimensional report](../output/TV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt).
 
 ```bash
 time csf-cuf cases/longitudinal_FE/torsion_TV_N21_E2_P6.yaml
 cat output/TV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt
 ```
 
-| TV torsion — dimensional report [mm] | \|ux\|_max | \|uy\|_max | uz_max |
+| TV torsion - dimensional report [mm] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [E2 P6](../output/TV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt) | 7.368171721e-3 | 1.542539969e-2 | 1.428781210e-3 |
 | [FEM3D](../output/TV/fem_torsion/320_8_8/displacement.txt) | 7.540077469e-3 | 1.588045402e-2 | 1.488166377e-3 |
@@ -450,13 +450,13 @@ python compare_displacement_tables.py fem \
   | tee output/TV/torsion_fem_comparison.md
 ```
 
-| TV torsion — difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
+| TV torsion - difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | E2 P6 | -2.280 | -2.865 | -3.990 |
 
 The two-element Lagrange solution meets the 5% criterion for all components. In bending, the improvement relative to Navier is substantially larger than that obtained by increasing the transverse order from N18 to N20. This motivates the change in longitudinal approximation.
 
-### 6.3 TV — check longitudinal refinement
+### 6.3 TV - check longitudinal refinement
 
 The next calculations use three longitudinal Lagrange elements of the same degree six, at the same transverse expansion order. The purpose is to establish whether two elements are sufficient for the three global displacement quantities.
 
@@ -464,14 +464,14 @@ The script reads the two-element report first and the three-element report secon
 
 **Bending**
 
-- [bending_TV_N18_E3_P6.yaml](../cases/longitudinal_FE/bending_TV_N18_E3_P6.yaml) — [dimensional report](../output/TV/longitudinal_FE/bending_N18_E3_P6/displacement.txt).
+- [bending_TV_N18_E3_P6.yaml](../cases/longitudinal_FE/bending_TV_N18_E3_P6.yaml) - [dimensional report](../output/TV/longitudinal_FE/bending_N18_E3_P6/displacement.txt).
 
 ```bash
 time csf-cuf cases/longitudinal_FE/bending_TV_N18_E3_P6.yaml
 cat output/TV/longitudinal_FE/bending_N18_E3_P6/displacement.txt
 ```
 
-| TV bending — dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
+| TV bending - dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [E2 P6](../output/TV/longitudinal_FE/bending_N18_E2_P6/displacement.txt) | 1.093292900 | 8.057293726e-3 | 2.128312845e-1 |
 | [E3 P6](../output/TV/longitudinal_FE/bending_N18_E3_P6/displacement.txt) | 1.093304230 | 8.058517773e-3 | 2.128312659e-1 |
@@ -483,20 +483,20 @@ python compare_displacement_tables.py refinement \
   | tee output/TV/bending_refinement_comparison.md
 ```
 
-| TV bending — difference [%] | ux_max | \|uy\|_max | uz_max |
+| TV bending - difference [%] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | E3 P6 | 0.001036319 | 0.015191788 | 0.000008739 |
 
 **Torsion**
 
-- [torsion_TV_N21_E3_P6.yaml](../cases/longitudinal_FE/torsion_TV_N21_E3_P6.yaml) — [dimensional report](../output/TV/longitudinal_FE/torsion_N21_E3_P6/displacement_eq1.txt).
+- [torsion_TV_N21_E3_P6.yaml](../cases/longitudinal_FE/torsion_TV_N21_E3_P6.yaml) - [dimensional report](../output/TV/longitudinal_FE/torsion_N21_E3_P6/displacement_eq1.txt).
 
 ```bash
 time csf-cuf cases/longitudinal_FE/torsion_TV_N21_E3_P6.yaml
 cat output/TV/longitudinal_FE/torsion_N21_E3_P6/displacement_eq1.txt
 ```
 
-| TV torsion — dimensional report [mm] | \|ux\|_max | \|uy\|_max | uz_max |
+| TV torsion - dimensional report [mm] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [E2 P6](../output/TV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt) | 7.368171721e-3 | 1.542539969e-2 | 1.428781210e-3 |
 | [E3 P6](../output/TV/longitudinal_FE/torsion_N21_E3_P6/displacement_eq1.txt) | 7.368136537e-3 | 1.542533888e-2 | 1.428653069e-3 |
@@ -508,26 +508,26 @@ python compare_displacement_tables.py refinement \
   | tee output/TV/torsion_refinement_comparison.md
 ```
 
-| TV torsion — difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
+| TV torsion - difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | E3 P6 | 0.000477513 | 0.000394220 | 0.008968553 |
 
 The relative change is below 0.1% for every reported quantity in both problems. The E2 P6 discretization is therefore selected for TV. This result is specific to the tested longitudinal refinement and the reported extrema at fixed transverse order.
 
-### 6.4 PV — assess the Lagrange approximation at constant geometry
+### 6.4 PV - assess the Lagrange approximation at constant geometry
 
 To evaluate whether the more general longitudinal approximation is also beneficial when only the material varies, repeat the PV calculations with two Lagrange elements of degree six. Compare Navier and Lagrange with the same FEM3D reference.
 
 **Bending**
 
-- [bending_PV_N18_E2_P6.yaml](../cases/longitudinal_FE/bending_PV_N18_E2_P6.yaml) — [dimensional report](../output/PV/longitudinal_FE/bending_N18_E2_P6/displacement_eq1.txt).
+- [bending_PV_N18_E2_P6.yaml](../cases/longitudinal_FE/bending_PV_N18_E2_P6.yaml) - [dimensional report](../output/PV/longitudinal_FE/bending_N18_E2_P6/displacement_eq1.txt).
 
 ```bash
 time csf-cuf cases/longitudinal_FE/bending_PV_N18_E2_P6.yaml
 cat output/PV/longitudinal_FE/bending_N18_E2_P6/displacement_eq1.txt
 ```
 
-| PV bending — dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
+| PV bending - dimensional report [mm] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [Navier](../output/PV/bending/displacement_eq3.txt) | 8.227142718e-1 | 6.577604687e-3 | 1.831437215e-1 |
 | [E2 P6](../output/PV/longitudinal_FE/bending_N18_E2_P6/displacement_eq1.txt) | 8.256030302e-1 | 6.784759161e-3 | 1.848961263e-1 |
@@ -541,21 +541,21 @@ python compare_displacement_tables.py fem \
   | tee output/PV/bending_fem_comparison.md
 ```
 
-| PV bending — difference [%] | ux_max | \|uy\|_max | uz_max |
+| PV bending - difference [%] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | Navier | -0.464 | -4.322 | -0.902 |
 | E2 P6 | -0.114 | -1.308 | +0.046 |
 
 **Torsion**
 
-- [torsion_PV_N21_E2_P6.yaml](../cases/longitudinal_FE/torsion_PV_N21_E2_P6.yaml) — [dimensional report](../output/PV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt).
+- [torsion_PV_N21_E2_P6.yaml](../cases/longitudinal_FE/torsion_PV_N21_E2_P6.yaml) - [dimensional report](../output/PV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt).
 
 ```bash
 time csf-cuf cases/longitudinal_FE/torsion_PV_N21_E2_P6.yaml
 cat output/PV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt
 ```
 
-| PV torsion — dimensional report [mm] | \|ux\|_max | \|uy\|_max | uz_max |
+| PV torsion - dimensional report [mm] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [Navier](../output/PV/torsion/displacement_eq3.txt) | 6.784205265e-3 | 1.572791943e-2 | 1.495919672e-3 |
 | [E2 P6](../output/PV/longitudinal_FE/torsion_N21_E2_P6/displacement_eq1.txt) | 6.874492435e-3 | 1.587194726e-2 | 1.434733629e-3 |
@@ -569,7 +569,7 @@ python compare_displacement_tables.py fem \
   | tee output/PV/torsion_fem_comparison.md
 ```
 
-| PV torsion — difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
+| PV torsion - difference [%] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | Navier | -3.266 | -3.565 | +0.042 |
 | E2 P6 | -1.979 | -2.682 | -4.050 |
@@ -586,13 +586,13 @@ e_c=100\frac{\sqrt{\sum_i(u_{c,i}-r_{c,i})^2}}{\sqrt{\sum_i r_{c,i}^2}}.
 
 The two CUF approximations are evaluated on the same tracks as FEM3D. The results are written to [bending/errors.md](figures/PV_longitudinal/bending/errors.md) and [torsion/errors.md](figures/PV_longitudinal/torsion/errors.md), together with `profiles.csv` and six selected WebP plots per load. The loader identifies the harmonic (Navier) and polynomial longitudinal displacement fields.
 
-| PV bending — relative sampled L2 error [%] | Navier | Lagrange E2 P6 |
+| PV bending - relative sampled L2 error [%] | Navier | Lagrange E2 P6 |
 |---|---:|---:|
 | ux | 1.228102 | 0.087632 |
 | uy | 5.123662 | 1.587579 |
 | uz | 2.055384 | 0.105141 |
 
-| PV torsion — relative sampled L2 error [%] | Navier | Lagrange E2 P6 |
+| PV torsion - relative sampled L2 error [%] | Navier | Lagrange E2 P6 |
 |---|---:|---:|
 | ux | 4.221504 | 2.793681 |
 | uy | 4.227370 | 2.840937 |
@@ -610,13 +610,13 @@ All six profile errors decrease with Lagrange. The maximum longitudinal displace
 
 All selected cases use `displacement_post`. The two tables below summarize the signed percentages generated by the six dimensional FEM3D comparisons in Sections 4.4, 6.2 and 6.4.
 
-| Bending — difference from FEM3D [%] | ux_max | \|uy\|_max | uz_max |
+| Bending - difference from FEM3D [%] | ux_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [PC](../output/PC/bending_fem_comparison.md) | -0.116 | -1.103 | +0.034 |
 | [PV](../output/PV/bending_fem_comparison.md) | -0.114 | -1.308 | +0.046 |
 | [TV](../output/TV/bending_fem_comparison.md) | -0.118 | -0.966 | +0.010 |
 
-| Torsion — difference from FEM3D [%] | \|ux\|_max | \|uy\|_max | uz_max |
+| Torsion - difference from FEM3D [%] | \|ux\|_max | \|uy\|_max | uz_max |
 |---|---:|---:|---:|
 | [PC](../output/PC/torsion_fem_comparison.md) | -2.141 | -2.669 | -3.865 |
 | [PV](../output/PV/torsion_fem_comparison.md) | -1.979 | -2.682 | -4.050 |
