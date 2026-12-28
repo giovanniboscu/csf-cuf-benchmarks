@@ -3,7 +3,7 @@
 ### OpenSees FEM3D Reference Model
 
 <p align="center">
-  <img src="img/opensees3dmodel.webp" width="70%" alt="OpenSees FEM3D mesh">
+  <img src="../img/opensees3dmodel.webp" width="70%" alt="OpenSees FEM3D mesh">
 </p>
 
 <p align="center">
