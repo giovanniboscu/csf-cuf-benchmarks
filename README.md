@@ -19,6 +19,7 @@ See the [installation guide](docs/Installation.md) to install the latest impleme
 | Benchmark | Description |
 | --- | --- |
 | [I-section with variable geometry and material properties](I-Shape_variable_geometry_material/README.md) | Bending and torsion of prismatic and tapered I-section beams with constant or longitudinally varying material properties. Comparison of Navier and Lagrange longitudinal approximations and FEM3D reference solutions. |
+| [C-section with local volumetric enrichment](C-Shape_local_volumetric_enrichment/) | Hierarchical volumetric enrichment of uniform L9 kinematics, with independent longitudinal supports and comparison against a converged OpenSees H20 reference. |
 
 ## Reproducibility
 
