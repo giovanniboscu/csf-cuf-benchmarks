@@ -1,0 +1,154 @@
+[FEM3D] contour: sectional quads=195; area=0.00145; max section size=0.01; min interval divisions=5
+[FEM3D] CSF domains=1; H20 elements=21060; nodes=99386; CSF interface pairs=0
+[FEM3D] F=[    0.     0. -1000.] N; M=[-100.  500.    0.] N-m; constrained DOFs=4044
+[FEM3D] saved=output/C_contour_graded108_t5_model.npz status=mesh_only
+	Command being timed: "python fem3d/fem_driver.py cases/LE_h1.yaml output/C_contour_graded108_t5_model.npz --model-override models/C_single_polygon.yaml --contour-size 0.01 --contour-min-divisions 5 --axial-segments 0.05:10 0.4:14 0.475:15 0.4875:5 0.5125:20 0.525:5 0.6:15 0.95:14 1.0:10 --element H20 --units SI --mesh-only"
+	User time (seconds): 5.93
+	System time (seconds): 0.22
+	Percent of CPU this job got: 145%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.22
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 183608
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 405
+	Minor (reclaiming a frame) page faults: 39235
+	Voluntary context switches: 806
+	Involuntary context switches: 18
+	Swaps: 0
+	File system inputs: 86080
+	File system outputs: 2112
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+NX108 mesh: historical coordinates and connectivity verified.
+Saved output/C_contour_graded108_t5_solution.npz; force balance [-1.97084660e-08 -2.21703797e-07  2.85723831e-06] N; moment balance [ 0.00017709 -0.00176679 -0.00017579] Nmm
+Process 0 Terminating
+	Command being timed: "python -u fem3d/solve_opensees.py output/C_contour_graded108_t5_model.npz output/C_contour_graded108_t5_solution.npz --system Mumps"
+	User time (seconds): 285.14
+	System time (seconds): 2.68
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:46.79
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6529636
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 157205
+	Voluntary context switches: 42
+	Involuntary context switches: 134
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 57760
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Command being timed: "python fem3d/extract_profile.py output/C_contour_graded108_t5_solution.npz output/C_contour_graded108_t5_profile.csv --y-m 0.1 --z-m 0.045 --samples 401 --stress-source field --reference-dir reference/abaqus"
+	User time (seconds): 3.38
+	System time (seconds): 0.09
+	Percent of CPU this job got: 142%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.42
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 97808
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 20077
+	Voluntary context switches: 20
+	Involuntary context switches: 5
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 248
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+[FEM3D] contour: sectional quads=195; area=0.00145; max section size=0.01; min interval divisions=5
+[FEM3D] CSF domains=1; H20 elements=23010; nodes=108526; CSF interface pairs=0
+[FEM3D] F=[    0.     0. -1000.] N; M=[-100.  500.    0.] N-m; constrained DOFs=4044
+[FEM3D] saved=output/C_contour_graded118_t5_model.npz status=mesh_only
+	Command being timed: "python fem3d/fem_driver.py cases/LE_h1.yaml output/C_contour_graded118_t5_model.npz --model-override models/C_single_polygon.yaml --contour-size 0.01 --contour-min-divisions 5 --axial-segments 0.05:10 0.4:14 0.475:15 0.4875:5 0.49375:5 0.50625:20 0.5125:5 0.525:5 0.6:15 0.95:14 1.0:10 --element H20 --units SI --mesh-only"
+	User time (seconds): 6.25
+	System time (seconds): 0.18
+	Percent of CPU this job got: 149%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.32
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 188756
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 8
+	Minor (reclaiming a frame) page faults: 41513
+	Voluntary context switches: 41
+	Involuntary context switches: 19
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 2304
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+Saved output/C_contour_graded118_t5_solution.npz; force balance [-7.38307691e-08 -4.04872379e-07  8.01883743e-07] N; moment balance [ 3.60126724e-05 -7.64437369e-04 -2.77277889e-04] Nmm
+Process 0 Terminating
+	Command being timed: "python -u fem3d/solve_opensees.py output/C_contour_graded118_t5_model.npz output/C_contour_graded118_t5_solution.npz --system Mumps"
+	User time (seconds): 318.20
+	System time (seconds): 2.85
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:20.01
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 7137760
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 171071
+	Voluntary context switches: 40
+	Involuntary context switches: 152
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 63016
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Command being timed: "python fem3d/extract_profile.py output/C_contour_graded118_t5_solution.npz output/C_contour_graded118_t5_profile.csv --y-m 0.1 --z-m 0.045 --samples 401 --stress-source field --reference-dir reference/abaqus"
+	User time (seconds): 3.61
+	System time (seconds): 0.06
+	Percent of CPU this job got: 140%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.61
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 103756
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 20843
+	Voluntary context switches: 18
+	Involuntary context switches: 5
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 248
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+AssertionError

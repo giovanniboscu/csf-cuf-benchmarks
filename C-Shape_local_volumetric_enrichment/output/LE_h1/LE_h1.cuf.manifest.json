@@ -1,0 +1,38 @@
+{
+  "case_name": "LE_h1",
+  "changed_or_unreadable_inputs_at_checkpoint": [],
+  "checkpoint": {
+    "name": "LE_h1.cuf.npz",
+    "sha256": "567e310d38aaf4afbf11fe57dbf59d311324c29c9877fc60cf5ad41de1070583"
+  },
+  "effective_quadrature": {
+    "longitudinal_gauss_order": 5,
+    "section_gauss_order": 9
+  },
+  "equilibration_iterations": 3,
+  "inputs": {
+    "case": {
+      "name": "LE_h1.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/mixed_h1_p66_package/reproducibility/cases/LE_h1.yaml",
+      "sha256": "f256dac4561a4ce36231f424e57481f7f2d177a424a0aaba0266533a5fc3a1d3"
+    },
+    "model": {
+      "name": "C12_h1.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/mixed_h1_p66_package/reproducibility/models/C12_h1.yaml",
+      "sha256": "98f1c9750aaa09e984ff4bb608a3b282bc252b88d1a094610459eccb553365f8"
+    },
+    "problem": {
+      "name": "C12_h1_edge.yaml",
+      "path": "/home/giovanni/templast/continuous-section-field/cuf/mixed_h1_p66_package/reproducibility/problem/C12_h1_edge.yaml",
+      "sha256": "2d4896401af596217d9799c0de96339aca475cc0f98d6dcd2753d322118d2530"
+    }
+  },
+  "schema": "csf-cuf-checkpoint-manifest-v1",
+  "scope": "Top-level input YAML files; transitive dependencies are not fingerprinted.",
+  "software": {
+    "cuf_python_source_tree_sha256": "9fa6974652f0f913cc1ac24c0997e16dac29f547d551c64562d0cd3d972da9d4",
+    "numpy": "2.4.6",
+    "python": "3.13.12",
+    "scipy": "1.15.3"
+  }
+}

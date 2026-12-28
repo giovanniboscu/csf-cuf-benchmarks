@@ -1,0 +1,23 @@
+HISTORICAL INPUTS FOR REGRESSION AND PLOTTING
+
+The ABAQUS curves were digitized from Figure 9 of Carrera, Zappino and Li (2018).
+Copied unchanged from the supplied c-shape_enriched.zip/reference/abaqus.
+No native ABAQUS model, mesh or solver is bundled.
+
+The three historical CSF profiles were copied unchanged from the supplied
+c-shape_transverse_hp (2).zip, below output/. They are references, not fresh runs.
+The provenance-matched mixed_h1_p66_old directory was selected because its
+NPZ SHA256 matches its solver.log, unlike the more recent p66 directory.
+The old and new p66 profile midpoint values differ only by roundoff-scale amounts.
+Neither historical NPZs nor solver logs are bundled.
+
+output/LE_h1/profile.csv: SHA256 ec32d7fadc0284f6e1b7123064e27a50894ed4782de8a709510d72beab900b54
+output/LE_h1/LE_h1.cuf.npz: SHA256 8fa87964381da77a870dd79aca8a711434908aed836fc30e9ce4de9ff5480038
+output/mixed_h1_p22/profile.csv: SHA256 18edf2a1ca88d46a26d2c73d598f8c43f3c495b5aa38fe2f77bb8d6e6fd69645
+output/mixed_h1_p22/mixed_h1_p22.cuf.npz: SHA256 c1d59b35e44a5a3f8682a27cc11fbc9aac1c3656dd6313cafa711b2fba6ba1c0
+output/mixed_h1_p66_old/profile.csv: SHA256 9cbe1368fdf6505ff3e3f9243edf0bb1ada10dc5a1f72adbad728a072028e6e8
+output/mixed_h1_p66_old/mixed_h1_p66.cuf.npz: SHA256 90046fe758fa939f1c0393112cc68c6f6d18273c766be7c512d6171a05a4b279
+
+ABAQUS input file digests:
+abaqus_stress.csv: SHA256 0337954fc263e630d942d133ae1b0cf00420e1815f89b974fc090ae42395d760
+abaqus_w.csv: SHA256 99759afeb8d16a4363b4697e7976a6bc258d4ba2a39cccb2460be1856eeed5c8

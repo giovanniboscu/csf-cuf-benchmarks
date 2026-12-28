@@ -1,0 +1,424 @@
+# CSF-CUF: Local volumetric enrichment of a C-section beam
+
+![L150-L100: distinct volumetric enrichment supports](output/fig9_expansion_volumes.webp)
+
+This benchmark demonstrates how a refined beam model based on the Continuous Section Field (CSF) and the Carrera Unified Formulation (CUF) can be enriched locally in three spatial dimensions while retaining its original sectional partition and longitudinal finite-element discretization.
+
+The starting point is a uniform sectional Lagrange expansion (LE22). Selected sectional domains are then enriched with hierarchical interior functions over two different longitudinal support lengths. The resulting configuration, **L150-L100**, introduces additional kinematic resolution close to the applied load, without a new geometric partition or a separate three-dimensional solid mesh.
+
+The physical model, approximation space and numerical solution remain separate. Both CUF configurations use the same geometry, material, loads and boundary conditions. An independently discretized three-dimensional OpenSees model provides the numerical reference for their comparison.
+
+## 1. Benchmark and reference
+
+The benchmark follows the C-section example in Figure 9 and Table 1 of Carrera, Zappino and Li (2018), *Composites Part B: Engineering*, 132, 35-48 ([DOI: 10.1016/j.compositesb.2017.08.008](https://doi.org/10.1016/j.compositesb.2017.08.008)). The published ABAQUS curves provide an external comparison for the FEM3D reference. The study of volumetric enrichment uses the independently calculated OpenSees H20 solution as its numerical reference.
+
+| Physical quantity | Value |
+|---|---:|
+| Beam length | 1 m |
+| Overall section width and height | 100 mm × 100 mm |
+| Wall thickness | 5 mm |
+| Section area | 1,450 mm² |
+| Young's modulus | 71.7 GPa |
+| Poisson's ratio | 0.3 |
+| Boundary conditions | Fully clamped at both ends |
+| Vertical point load | -1,000 N |
+| Load position in CSF coordinates | (0.5, 0.1, 0.05) m |
+| Observation line | y = 0.1 m, z = 0.045 m |
+
+The CSF longitudinal coordinate is x; the paper uses y for the longitudinal direction. Vertical displacement w is reported in mm and axial stress in MPa. The two stress values stored at a longitudinal interface correspond to its left and right limits on the same observation line.
+
+### Numerical reference and acceptance criteria
+
+The OpenSees reference uses quadratic 20-node hexahedral elements (H20) generated from a single C-shaped contour. The final reference is **NX118 T5 S50**, with 38,940 elements, 182,263 nodes and 539,991 free displacement DOFs.
+
+The refinement criteria are defined on the Figure 9 line profiles over the entire beam length: relative displacement L2 difference at most 0.1%, and relative axial stress L2 difference at most 1%. The longitudinal and transverse refinement pairs hold the other mesh parameters fixed. Squared differences are integrated on the union of profile coordinates, retaining one-sided stress values at interval boundaries.
+
+| Refinement pair | Displacement L2 | Axial stress L2 | Result |
+|---|---:|---:|---|
+| NX108 T5 S100 → NX118 T5 S100 | 0.000095% | 0.804043% | PASS |
+| NX118 T5 S60 → NX118 T5 S50 | 0.088395% | 0.485764% | PASS |
+
+**[FEM3D manual reproducibility procedure](docs/FEM3D_manual_reproducibility.md)** provides the mesh-generation, OpenSees/MUMPS solution, profile-extraction and refinement-check commands. The final reference can be reproduced directly, followed by the convergence study.
+
+![OpenSees H20 reference and the published Figure 9 curves](output/fig9_final_fem3d_comparison/fig9_profiles.webp)
+
+[Figure 9 reference detail](output/fig9_final_fem3d_comparison/fig9_midspan.webp) · [FEM3D refinement profiles](output/convergence_no_abaqus/fig9_profiles.webp) · [Refinement detail](output/convergence_no_abaqus/fig9_midspan.webp)
+
+## 2. From uniform sectional kinematics to localized volumetric enrichment
+
+### 2.1 Uniform LE22 configuration
+
+The C-section is partitioned into 12 conforming quadrilateral domains in the physical CSF model. Each domain uses a nine-node tensor-product quadratic Lagrange expansion (LE9, denoted LE22 in this benchmark because its degree is two in both natural coordinates). Sectional interface nodes are shared.
+
+The longitudinal approximation uses 22 finite elements of degree three with Lagrange interpolation, giving 67 global longitudinal nodes. The same sectional expansion is active at every longitudinal node.
+
+The uniform sectional catalogue contains 75 scalar functions. With three displacement components, the assembled displacement DOF count is:
+
+$$
+N_{\mathrm{LE22}}=3\times75\times67=15,075.
+$$
+
+### 2.2 Hierarchical interior enrichment
+
+For a quadrilateral domain $d$, let $(a,b)\in[-1,1]^2$ be its natural coordinates. The ordinary L9 sectional functions are retained. The enriched space adds the interior functions
+
+$$
+B_{ij}^{(d)}(a,b)=(1-a^2)(1-b^2)P_i(a)P_j(b),
+$$
+
+where $P_i$ and $P_j$ are Legendre polynomials, with indices $0\leq i,j\leq p_d-2$, excluding $(0,0)$. The excluded function is already the central L9 basis function.
+
+For a prescribed interior degree $p_d$, the number of additional scalar functions per domain is
+
+$$
+m_d=(p_d-1)^2-1=p_d(p_d-2).
+$$
+
+| Interior degree | Added scalar modes per domain | Total local scalar functions |
+|---:|---:|---:|
+| 2 | 0 | 9 |
+| 4 | 8 | 17 |
+| 6 | 24 | 33 |
+
+This is a hierarchical interior enrichment of L9: the sectional edge traces remain quadratic, while higher-degree functions act inside the selected quadrilateral. Geometry mapping and material assignment are unchanged. The polynomial hierarchy is available in the prismatic, conforming quadrilateral configuration used here.
+
+### 2.3 Volumetric localization
+
+At global longitudinal node $n$, the active sectional functions form the set $\mathcal S_n$. With longitudinal Lagrange shape functions $N_n(x)$, the displacement expansion is
+
+$$
+\mathbf u_h(x,y,z)=
+\sum_n N_n(x)\sum_{\tau\in\mathcal S_n}
+F_\tau(y,z)\,\mathbf q_{n\tau}.
+$$
+
+Each additional sectional interior function is multiplied by the longitudinal shape function of a node where it is active. Its support is therefore contained in the product of the longitudinal shape-function support and its sectional polygon. A selection of polygons and longitudinal nodes defines a three-dimensional enriched region.
+
+The `nodal_mixed` basis builds a common catalogue and assigns the appropriate active subset to each node. The uniform L9 functions remain present throughout the beam. Inactive hierarchical modes do not generate additional global displacement DOFs. All active coefficients, including the ordinary ones, are solved together through the existing CUF weak form.
+
+### 2.4 Displacement continuity
+
+The enrichment is conforming in the displacement space:
+
+- **Transverse faces:** every added interior function vanishes on the entire boundary of its sectional polygon. The shared L9 trace therefore remains common to the adjacent domains, including domains with different interior orders.
+- **Longitudinal faces:** adjacent finite elements use the same active catalogue and generalized coefficients at their shared global node. A mode terminates at the boundary of its support through the vanishing longitudinal shape-function trace.
+
+The displacement field is consequently C0-continuous and belongs to the standard H1 displacement approximation space. Strains and stresses follow from analytical derivatives of the displacement field; at element interfaces they are evaluated as one-sided quantities, consistently with the first-gradient elasticity formulation.
+
+The formulation was also checked in the earlier single-enriched-node N1 configuration: an independent polynomial-trace audit covered all 22 contacting faces of the enriched cells, with a maximum full-face displacement-jump bound of 5.537 × 10⁻¹⁸ m against a tolerance of 10⁻¹² m. This verification concerns the N1 configuration and illustrates the same conformity mechanism used by the named-expansion configuration below.
+
+## 3. L150-L100 configuration
+
+The selected case contains two independently defined enrichment bands centred at midspan.
+
+| Sectional domains | Interior degree | Active global nodes | Support in x | Length |
+|---|---:|---|---|---:|
+| `top_flange_4_0`, `top_flange_5_0` | 6 | 27-39 | 0.425-0.575 m | 150 mm |
+| `web_0_1`, `top_web_corner_0_0` | 4 | 30-36 | 0.450-0.550 m | 100 mm |
+| All other domains | 2 | 0-66 | Ordinary L9 throughout | |
+
+The support lengths include the neighbouring elements on which the enriched nodal shape functions are active. They are distinct from the distances between the first and last enriched nodes. The lower flange and lower web retain ordinary L9 kinematics.
+
+### YAML configuration
+
+The complete input is [the L150-L100 case YAML](cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml). The following block defines its transverse approximation and longitudinal nodal assignments:
+
+```yaml
+cuf:
+  basis: nodal_mixed
+  order: 4
+  basis_options:
+    expansions:
+      E0:
+        family: LE
+        default_order: 2
+        polygon_orders: {}
+      E1:
+        family: LE
+        default_order: 2
+        polygon_orders:
+          top_flange_4_0: 6
+          top_flange_5_0: 6
+      E2:
+        family: LE
+        default_order: 2
+        polygon_orders:
+          top_flange_4_0: 6
+          top_flange_5_0: 6
+          web_0_1: 4
+          top_web_corner_0_0: 4
+    node_groups:
+      - nodes: [0, 26]
+        expansion: E0
+      - nodes: [27, 29]
+        expansion: E1
+      - nodes: [30, 36]
+        expansion: E2
+      - nodes: [37, 39]
+        expansion: E1
+      - nodes: [40, 66]
+        expansion: E0
+```
+
+- `family: LE` explicitly selects Lagrange-based kinematics. E0, E1 and E2 are arbitrary expansion identifiers.
+- `default_order: 2` retains ordinary L9 in every domain not listed in `polygon_orders`.
+- `polygon_orders` assigns the interior degree to named polygons of the initial CSF section S0. Matching sectional topology identifies the corresponding domains along the beam.
+- `node_groups` uses inclusive, zero-based global longitudinal node indices. Every node has one expansion.
+- E2 declares its complete configuration and includes the two P6 flange domains; it does not inherit E1.
+- The effective LE interior degrees are defined by these mappings, not by the top-level `cuf.order` value. No Taylor expansion is active.
+
+Both cases retain the same 22 longitudinal elements, cubic Lagrange interpolation, nine sectional Gauss points per natural direction, five longitudinal Gauss points, and three equilibration iterations. MITC correction is disabled in both cases.
+
+There are 13 active nodes for the two P6 domains and seven for the two P4 domains. The additional displacement unknowns are
+
+$$
+\Delta N=3(13\times2\times24+7\times2\times8)=2,208,
+$$
+
+giving 17,283 assembled displacement DOFs, exactly matching the solver output.
+
+## 4. Numerical results
+
+**[Numerical comparisons and all figures](docs/FIG9_comparisons.md)** - complete FEM3D validation, convergence study, volumetric enrichment and direct CUF-to-FEM3D comparisons.
+
+The direct CUF-to-FEM3D comparison uses the S50 solution as the denominator of the relative line norms. For a quantity $q$, the relative L2 error is
+
+$$
+e_q=100\sqrt{\frac{\int_0^1(q_{\mathrm{CUF}}-q_{\mathrm{FEM3D}})^2\,dx}
+{\int_0^1q_{\mathrm{FEM3D}}^2\,dx}}.
+$$
+
+The integrals are evaluated exactly for the piecewise-linear reconstruction on the common profile grid (1,220 points), with the right stress limit at the start of each interval and the left limit at its end. These are full-length line metrics. Midspan quantities and maximum absolute profile errors are reported separately.
+
+### Midspan comparison
+
+| Quantity | CUF LE22 | CUF L150-L100 | FEM3D H20 S50 |
+|---|---:|---:|---:|
+| Vertical displacement [mm] | -3.325693 | -3.329687 | -3.430925 |
+| Axial stress, left limit [MPa] | 218.018389 | 245.599583 | 248.012733 |
+| Absolute axial stress error [MPa] | 29.994344 | 2.413150 | Reference |
+| Relative axial stress error | 12.09% | 0.97% | Reference |
+
+### Full-length profile comparison
+
+| Error relative to FEM3D S50 | LE22 | L150-L100 |
+|---|---:|---:|
+| Displacement relative L2 [%] | 3.318871 | 3.229000 |
+| Axial stress relative L2 [%] | 7.700348 | 7.702619 |
+| Displacement RMS [mm] | 0.047563 | 0.046275 |
+| Axial stress RMS [MPa] | 2.253253 | 2.253918 |
+| Maximum absolute displacement error [mm] | 0.106998 | 0.103065 |
+| Maximum absolute stress error [MPa] | 31.880941 | 24.284460 |
+
+The enrichment reduces the midspan axial stress error by **91.95%**, the maximum absolute stress-profile error by **23.83%**, and the displacement L2 error by **2.71%**. The full-length axial stress L2 error remains approximately 7.70% for both configurations.
+
+![Midspan profiles: uniform CUF, enriched CUF and FEM3D](output/fig9_final_comparison_fem3d/fig9_midspan.webp)
+
+![Direct FEM3D error comparison](output/fig9_errors_vs_fem3d/fig9_fem3d_error_bars.webp)
+
+[Full-length profiles](output/fig9_final_comparison_fem3d/fig9_profiles.webp) · [Full-length absolute errors](output/fig9_errors_vs_fem3d/errors_full_span.webp) · [Midspan absolute errors](output/fig9_errors_vs_fem3d/errors_midspan.webp) · [Direct comparison data (CSV)](output/fig9_errors_vs_fem3d/metrics_vs_fem3d.csv)
+
+### Computational cost
+
+Measured on AMD Ryzen 7 8745HS, with 15 GiB of WSL2-visible RAM. The CUF counts are assembled displacement unknowns before the 450 KKT constraint multipliers. The FEM3D free displacement DOF count is obtained after imposing the clamps; the total count is also shown for clarity.
+
+| Model | Total displacement DOFs | Algebraic system size / free DOFs | Solve workflow wall time |
+|---|---:|---:|---:|
+| CUF LE22 | 15,075 | 15,525 (KKT) | 19.41 s |
+| CUF L150-L100 | 17,283 | 17,733 (KKT) | 27.32 s |
+| FEM3D H20 S50 | 546,789 | 539,991 (free) | 16 min 46.69 s |
+
+The two CUF wall times include model preparation, assembly, solution and checkpoint/output generation. The FEM3D time refers to the OpenSees solution and its checkpoint output; mesh generation and profile extraction are separate steps. The additional CUF displacement DOFs amount to **14.65%** relative to LE22.
+
+## 5. Files and responsibilities
+
+All benchmark paths in this README are relative to its directory. The installed CSF-CUF library provides the physical model query, basis, assembly and solution infrastructure. The benchmark supplies the declarative inputs and the output/recovery programs.
+
+### CSF-CUF inputs and local programs
+
+| File | Role |
+|---|---|
+| [models/C12_h1.yaml](models/C12_h1.yaml) | Physical CSF model: identical end sections, 12 named sectional polygons, geometry and material laws. Shared by both CUF cases. |
+| [problem/C12_h1_edge.yaml](problem/C12_h1_edge.yaml) | Structural problem: model link and midspan point-load definition. |
+| [cases/LE_h1.yaml](cases/LE_h1.yaml) | Uniform LE22 configuration; longitudinal mesh, integration, solver settings, load/constraint adapters and output adapter. |
+| [cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml](cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml) | Enriched configuration; E0/E1/E2 catalogues, domain degrees and nodal groups; same physical problem and longitudinal mesh. |
+| [tools/output_adapter.py](tools/output_adapter.py) | Solver output hook; samples the native displacement and stress field at longitudinal FE nodes and writes the case-local `profile.csv`. |
+| [tools/generate_fig9_uniform_LE.py](tools/generate_fig9_uniform_LE.py) | Reloads compiled CUF fields, checks checkpoint/model SHA-256 digests, evaluates 401-point profiles with analytical stress recovery and longitudinal one-sided limits, exports CSV and a comparison image. |
+| [tools/plot_expansion_volumes10.py](tools/plot_expansion_volumes10.py) | Reads the case and CSF geometry; plots each element-polygon volume with its active nodal expansion classes, including mixed transition elements. |
+| [fem3d/compare_fig9.py](fem3d/compare_fig9.py) | Plots numerical profiles and optionally the digitized published curves; reports published-reference metrics and midspan values. |
+| [fem3d/compare_fem3d_errors.py](fem3d/compare_fem3d_errors.py) | Direct comparison of both CUF profiles with S50; common-grid relative L2, RMS and maximum absolute errors; full-length and midspan error plots. |
+| [fem3d/plot_fem3d_error_bars.py](fem3d/plot_fem3d_error_bars.py) | Generates comparative bar charts from the saved error and midspan metric tables. |
+
+### CSF-CUF library components
+
+These components reside in the parent continuous-section-field repository and are supplied through the installed Python package.
+
+| Library source or module | Role |
+|---|---|
+| `src/csf/cuf/__main__.py` | CLI entry point; loads the YAML, executes the configured solver and output adapter. |
+| `src/csf/cuf/problem/problem_api.py` | Resolves the structural problem and its load and constraint configuration. |
+| `src/csf/cuf/case.py` | Reads the case specification and resolves the approximation and solver configuration. |
+| `src/csf/cuf/csf_bridge.py` | Connects the physical CSF model to CUF geometry, topology and constitutive queries. |
+| `src/csf/cuf/expansions/lagrangeL9_v4.py` | Ordinary L9 sectional interpolation and shared interface connectivity. |
+| `src/csf/cuf/expansions/lagrangeL9_hierarchical.py` | Hierarchical polygon-interior functions and their derivatives, preserving the original L9 space. |
+| `src/csf/cuf/expansions/nodal_mixed.py` | Resolves the named expansions and nodal groups; builds the shared catalogue and selects active modes. |
+| `src/csf/cuf/longitudinal_expansions/lagrange.py` | Longitudinal C0 Lagrange interpolation and derivatives. |
+| `src/csf/cuf/core/basis.py`, `src/csf/cuf/core/basis_plugins.py`, `src/csf/cuf/core/longitudinal_basis_plugins.py` | Basis interfaces and transverse/longitudinal plugin registries. |
+| `src/csf/cuf/core/sectional_geometry.py`, `src/csf/cuf/core/sectional.py`, `src/csf/cuf/core/nucleus.py` | Section geometry, sectional coefficients and CUF fundamental nuclei. |
+| `src/csf/cuf/numerics/integration.py` | Numerical integration over physical sectional domains. |
+| `src/csf/cuf/solver/longitudinal.py`, `src/csf/cuf/solver/element.py`, `src/csf/cuf/solver/assembly.py` | Longitudinal mesh, elemental matrices and global assembly. |
+| `src/csf/cuf/solver/linear_constraint.py`, `src/csf/cuf/solver/augmented_solver.py` | Constraint augmentation, equilibration and numerical solution of the KKT system. |
+| `src/csf/cuf/solver/recovery.py` | Reconstructs the displacement field from generalized coefficients. |
+| `src/csf/cuf/solver/engine.py` | Node-dependent DOF layout, integration, global assembly, constraint handling and solution. |
+| `src/csf/cuf/solver/compiled_field.py` | Persistent domain-wise displacement field and analytical derivative evaluation. |
+| `csf.cuf.adapters.problem.loads.double_clamped_point_load` | Load adapter selected by both case YAML files. |
+| `csf.cuf.adapters.problem.constraints.full_clamp_node_dependent` | End-clamp constraint adapter for the node-dependent approximation. |
+
+### FEM3D reference and supporting data
+
+| File | Role |
+|---|---|
+| [models/C_single_polygon.yaml](models/C_single_polygon.yaml) | Single-contour representation of the same homogeneous C-section for the independent H20 mesh. |
+| [fem3d/fem_driver.py](fem3d/fem_driver.py) | Generates the graded H20 mesh and transfers physical CSF data, boundary conditions and load to the FEM3D model. |
+| [fem3d/h20.py](fem3d/h20.py) | H20 interpolation and derivative functions. |
+| [fem3d/test_contour_mesh.py](fem3d/test_contour_mesh.py) | Mesh, Jacobian, conformity, volume, material, load and clamp checks. |
+| [fem3d/opensees_solver.py](fem3d/opensees_solver.py) | Builds and solves the OpenSees model and retrieves response quantities. |
+| [fem3d/solve_opensees.py](fem3d/solve_opensees.py) | Solves the model checkpoint with MUMPS and writes a self-contained solution checkpoint. |
+| [fem3d/h8_recovery.py](fem3d/h8_recovery.py) | Physical point location, H8/H20 interpolation and constitutive stress recovery from the displacement field. |
+| [fem3d/extract_profile.py](fem3d/extract_profile.py) | Recovers FEM3D Figure 9 CSV profiles from solved checkpoints, including one-sided stress values. |
+| [reference/abaqus/abaqus_w.csv](reference/abaqus/abaqus_w.csv), [reference/abaqus/abaqus_stress.csv](reference/abaqus/abaqus_stress.csv) | Digitized published displacement and stress curves. |
+| [reference/PROVENANCE.txt](reference/PROVENANCE.txt) | Provenance of published-reference data and historical CSF regression profiles in `reference/csf/`. |
+| [docs/FEM3D_manual_reproducibility.md](docs/FEM3D_manual_reproducibility.md) | Detailed FEM3D manual reproduction and profile convergence procedure. |
+| [fig9_manual_steps_verified.sh](fig9_manual_steps_verified.sh) | Explicit collection of the verified FEM3D calculation steps for manual execution. |
+| [convergence.log](convergence.log) | Recorded mesh, solution and extraction output from the FEM3D reproducibility run. |
+
+## 6. Reproduce the CSF-CUF comparison
+
+Run the following commands individually from the directory containing this README, with the project's Python environment active. The saved CUF manifests record Python 3.13.12, NumPy 2.4.6 and SciPy 1.15.3, together with the CUF Python source-tree fingerprint. Post-processing uses Matplotlib and PyYAML in addition to the installed CSF-CUF package.
+
+For regeneration from existing saved solutions, begin at Step 3.
+
+### Step 1 - Solve the uniform case
+
+```bash
+/usr/bin/time -v csf-cuf cases/LE_h1.yaml
+```
+
+### Step 2 - Solve the enriched case
+
+```bash
+/usr/bin/time -v csf-cuf \
+  cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml
+```
+
+Each solve creates a compiled displacement-field checkpoint (`.cuf.npz`), its integrity manifest (`.cuf.manifest.json`) and a native `profile.csv` in the corresponding output directory.
+
+### Step 3 - Visualize the enriched volumes
+
+```bash
+python tools/plot_expansion_volumes10.py \
+  cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml \
+  --output output/fig9_expansion_volumes.webp
+```
+
+### Step 4 - Recover both CUF line profiles
+
+```bash
+python tools/generate_fig9_uniform_LE.py output \
+  --model models/C12_h1.yaml \
+  --case LE_h1 "LE22" \
+  --case LE_h1_p66_local_web1_corner_p4_L150_L100 "L150-L100" \
+  --no-abaqus \
+  --y 0.1 --z 0.045 --samples 401 \
+  --csv-dir output/fig9_cuf_profiles \
+  --out output/Fig9_CUF.webp
+```
+
+The two recovered CSV files are used by the following comparisons. The CUF-only image is an intermediate output; the final comparison includes FEM3D S50.
+
+### Step 5 - Prepare the FEM3D reference profile
+
+Use the [FEM3D reproducibility procedure](docs/FEM3D_manual_reproducibility.md) to create the final S50 solution if starting from the physical inputs. If the solved S50 checkpoint is present, extract the profile directly:
+
+```bash
+python fem3d/extract_profile.py \
+  output/C_contour_graded118_t5_s50_solution.npz \
+  output/C_contour_graded118_t5_s50_profile.csv \
+  --y-m 0.1 --z-m 0.045 \
+  --samples 401 --stress-source field \
+  --reference-dir reference/abaqus
+```
+
+### Step 6 - Generate the final three-way profile comparison
+
+```bash
+python fem3d/compare_fig9.py \
+  output/fig9_cuf_profiles/LE_h1.csv \
+  output/fig9_cuf_profiles/LE_h1_p66_local_web1_corner_p4_L150_L100.csv \
+  output/C_contour_graded118_t5_s50_profile.csv \
+  --no-abaqus \
+  --out output/fig9_final_comparison_fem3d
+```
+
+### Step 7 - Calculate direct errors relative to FEM3D
+
+```bash
+python fem3d/compare_fem3d_errors.py \
+  output/fig9_cuf_profiles/LE_h1.csv \
+  output/fig9_cuf_profiles/LE_h1_p66_local_web1_corner_p4_L150_L100.csv \
+  output/C_contour_graded118_t5_s50_profile.csv \
+  --out output/fig9_errors_vs_fem3d
+```
+
+### Step 8 - Generate the comparative bar chart
+
+```bash
+python fem3d/plot_fem3d_error_bars.py \
+  --errors output/fig9_errors_vs_fem3d/metrics_vs_fem3d.csv \
+  --midspan output/fig9_final_comparison_fem3d/metrics.csv \
+  --out output/fig9_errors_vs_fem3d
+```
+
+The published ABAQUS curves remain in the standalone FEM3D reference validation. The two CUF models are compared directly against FEM3D in the final profiles and error figures.
+
+### Regenerate the FEM3D reference and refinement figures
+
+With the four FEM3D CSV profiles already recovered according to the linked manual procedure, use the following current plotting commands. The first retains the published ABAQUS comparison; the second displays the mesh-refinement study alone.
+
+```bash
+python fem3d/compare_fig9.py \
+  output/C_contour_graded118_t5_s50_profile.csv \
+  --out output/fig9_final_fem3d_comparison
+```
+
+```bash
+python fem3d/compare_fig9.py \
+  output/C_contour_graded108_t5_profile.csv \
+  output/C_contour_graded118_t5_profile.csv \
+  output/C_contour_graded118_t5_s60_profile.csv \
+  output/C_contour_graded118_t5_s50_profile.csv \
+  --no-abaqus \
+  --out output/convergence_no_abaqus
+```
+
+
+## 7. Retained numerical results
+
+The following six solution checkpoints allow profile recovery and graphical post-processing without repeating the global structural solutions. Retain the two CUF integrity manifests with their corresponding checkpoints.
+
+| Solution checkpoint | Purpose |
+|---|---|
+| `output/LE_h1/LE_h1.cuf.npz` | Uniform CUF field |
+| `output/LE_h1_p66_local_web1_corner_p4_L150_L100/LE_h1_p66_local_web1_corner_p4_L150_L100.cuf.npz` | Enriched CUF field |
+| `output/C_contour_graded108_t5_solution.npz` | FEM3D longitudinal refinement comparison |
+| `output/C_contour_graded118_t5_solution.npz` | FEM3D longitudinal refinement comparison |
+| `output/C_contour_graded118_t5_s60_solution.npz` | FEM3D transverse refinement comparison |
+| `output/C_contour_graded118_t5_s50_solution.npz` | Final FEM3D reference |
+
+Each FEM3D solution includes the mesh, material data, loads, constraints and recovered solution. The separate mesh-only checkpoints are generated by the manual procedure when required. Recovery from the four saved FEM3D solutions reproduced the corresponding archived CSV profiles byte for byte.
+
+## 8. Main result
+
+L150-L100 demonstrates the use of distinct volumetric enrichment regions within one continuous physical model. The same uniform L9 representation and longitudinal finite-element mesh are preserved, while additional interior modes are assigned independently to different sectional polygons and longitudinal supports through a declarative YAML configuration.
+
+With 2,208 additional displacement DOFs, the configuration brings the midspan axial stress from 218.018 MPa to 245.600 MPa, against the independently calculated H20 reference of 248.013 MPa. The result illustrates the effectiveness of targeted kinematic enrichment in the region of the applied load and the separation between physical description and mathematical approximation in CSF-CUF.
