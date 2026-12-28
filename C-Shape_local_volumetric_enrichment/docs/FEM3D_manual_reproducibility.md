@@ -85,6 +85,17 @@ No previously calculated mesh, solution or profile is required. Create the outpu
 ```bash
 mkdir -p output
 ```
+### OpenSees FEM3D – Midspan Mesh Detail
+
+<p align="center">
+  <img src="../img/opensees3dmodeldetails.webp" width="70%" alt="OpenSees FEM3D midspan mesh detail">
+</p>
+
+<p align="center">
+  <em>Detailed view of the three-dimensional H20 mesh around the midspan,
+  highlighting the localized longitudinal refinement used to capture
+  steep stress gradients.</em>
+</p>
 
 ## Part 1 - Final FEM3D reference (Case 4)
 
