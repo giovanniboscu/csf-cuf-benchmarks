@@ -424,7 +424,7 @@ Each FEM3D solution includes the mesh, material data, loads, constraints and rec
 
 
 
-## 9. Mechanical equilibrium and internal section actions
+## 8. Mechanical equilibrium and internal section actions
 
 The effectiveness of localized volumetric enrichment is further investigated through three complementary mechanical assessments:
 
@@ -434,7 +434,7 @@ The effectiveness of localized volumetric enrichment is further investigated thr
 
 All quantities are recovered directly from the three-dimensional displacement and stress fields.
 
-### 9.1 Free surface traction conditions
+### 8.1 Free surface traction conditions
 
 On a traction-free external surface, the exact elasticity solution satisfies
 
@@ -470,7 +470,7 @@ The complete assessment includes normal and tangential traction components, regi
 - [Free surface traction report](output/free_surface_traction/free_surface_traction.md)
 - [Complete numerical results](output/free_surface_traction/free_surface_traction.csv)
 
-### 9.2 Volumetric equilibrium residual
+### 8.2 Volumetric equilibrium residual
 
 In the absence of body forces, the strong equilibrium equation is
 
@@ -510,7 +510,7 @@ The strongest improvement occurs within the locally enriched upper flange, with 
 
 The spatial residual distribution provides a mechanical indicator for identifying regions where additional kinematic refinement may be effective.
 
-### 9.3 Internal interface traction equilibrium
+### 8.3 Internal interface traction equilibrium
 
 Traction equilibrium across an internal interface requires
 
@@ -540,7 +540,7 @@ The analytical stress derivatives and volume integrations are verified through t
 - [Regional residuals](output/volume_residual/region_residuals.csv)
 - [Internal interface traction jumps](output/volume_residual/interface_jumps.csv)
 
-### 9.4 Internal section forces and moments
+### 8.4 Internal section forces and moments
 
 The six internal section resultants are obtained by integrating the three-dimensional stress field over the complete material cross-section.
 
@@ -599,7 +599,7 @@ An additional static equilibrium reference is constructed from the FEM3D support
 - [Global and regional RMS metrics](output/section_actions/section_actions_metrics.csv)
 - [Midspan resultant jumps](output/section_actions/section_actions_midspan_jump.csv)
 
-### 9.5 Computational efficiency
+### 8.5 Computational efficiency
 
 | Parameter | LE22 | L150-L100 |
 |---|---:|---:|
@@ -613,7 +613,7 @@ The localized configuration introduces 2,208 additional displacement DOFs, corre
 
 With this targeted increase in kinematic resolution, the enriched formulation improves five of the six internal section resultants, reduces the equilibrium residual in selected volumes and provides a substantially more accurate representation of the midspan axial stress.
 
-### 9.6 Reproducibility
+### 8.6 Reproducibility
 
 The complete mechanical assessment can be regenerated directly from the existing solution checkpoints. No additional structural solution is required.
 
@@ -660,7 +660,7 @@ Results, figures and the Markdown report are written to `output/section_actions/
 
 All generated figures are stored in WebP format.
 
-### 9.7 Summary
+### 8.7 Summary
 
 The mechanical assessment complements the original displacement and stress comparisons with independent equilibrium criteria.
 
@@ -673,7 +673,7 @@ The physical geometry and the longitudinal discretization remain unchanged. The 
 
 
 
-## 8. Main result
+## 9. Main result
 
 L150-L100 demonstrates the use of distinct volumetric enrichment regions within one continuous physical model. The same uniform L9 representation and longitudinal finite-element mesh are preserved, while additional interior modes are assigned independently to different sectional polygons and longitudinal supports through a declarative YAML configuration.
 
