@@ -121,7 +121,7 @@ The support lengths include the neighbouring elements on which the enriched noda
 
 ### YAML configuration
 
-The complete input is [the L150-L100 case YAML](cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml). The following block defines its transverse approximation and longitudinal nodal assignments:
+The complete input is [the L150-L100 case YAML](cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100.yaml). The following block defines its transverse approximation and longitudinal nodal assignments:
 
 ```yaml
 cuf:
@@ -241,7 +241,7 @@ All benchmark paths in this README are relative to its directory. The installed 
 | [models/C12_h1.yaml](models/C12_h1.yaml) | Physical CSF model: identical end sections, 12 named sectional polygons, geometry and material laws. Shared by both CUF cases. |
 | [problem/C12_h1_edge.yaml](problem/C12_h1_edge.yaml) | Structural problem: model link and midspan point-load definition. |
 | [cases/LE_h1.yaml](cases/LE_h1.yaml) | Uniform LE22 configuration; longitudinal mesh, integration, solver settings, load/constraint adapters and output adapter. |
-| [cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml](cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml) | Enriched configuration; E0/E1/E2 catalogues, domain degrees and nodal groups; same physical problem and longitudinal mesh. |
+| [cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100.yaml](cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100.yaml) | Enriched configuration; E0/E1/E2 catalogues, domain degrees and nodal groups; same physical problem and longitudinal mesh. |
 | [tools/output_adapter.py](tools/output_adapter.py) | Solver output hook; samples the native displacement and stress field at longitudinal FE nodes and writes the case-local `profile.csv`. |
 | [tools/generate_fig9_uniform_LE.py](tools/generate_fig9_uniform_LE.py) | Reloads compiled CUF fields, checks checkpoint/model SHA-256 digests, evaluates 401-point profiles with analytical stress recovery and longitudinal one-sided limits, exports CSV and a comparison image. |
 | [tools/plot_expansion_volumes10.py](tools/plot_expansion_volumes10.py) | Reads the case and CSF geometry; plots each element-polygon volume with its active nodal expansion classes, including mixed transition elements. |
@@ -308,7 +308,7 @@ For regeneration from existing saved solutions, begin at Step 3.
 
 ```bash
 /usr/bin/time -v csf-cuf \
-  cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml
+  cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100.yaml
 ```
 
 Each solve creates a compiled displacement-field checkpoint (`.cuf.npz`), its integrity manifest (`.cuf.manifest.json`) and a native `profile.csv` in the corresponding output directory.
@@ -317,7 +317,7 @@ Each solve creates a compiled displacement-field checkpoint (`.cuf.npz`), its in
 
 ```bash
 python tools/plot_expansion_volumes10.py \
-  cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100_winner.yaml \
+  cases/local_enrichment/LE_h1_p66_local_web1_corner_p4_L150_L100.yaml \
   --output output/fig9_expansion_volumes.webp
 ```
 
