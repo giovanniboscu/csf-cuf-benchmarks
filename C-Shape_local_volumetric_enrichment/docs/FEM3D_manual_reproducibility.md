@@ -1,6 +1,8 @@
 # FEM3D C-section benchmark - Manual reproducibility
 
-### OpenSees FEM3D Reference Model
+<p align="center">
+  OpenSees FEM3D Reference Model
+</p>
 
 <p align="center">
   <img src="../img/opensees3dmodel.webp" width="70%" alt="OpenSees FEM3D mesh">
@@ -85,7 +87,9 @@ No previously calculated mesh, solution or profile is required. Create the outpu
 ```bash
 mkdir -p output
 ```
-### OpenSees FEM3D – Midspan Mesh Detail
+<p align="center">
+ OpenSees FEM3D – Midspan Mesh Detail
+</p>
 
 <p align="center">
   <img src="../img/opensees3dmodeldetails.webp" width="70%" alt="OpenSees FEM3D midspan mesh detail">
