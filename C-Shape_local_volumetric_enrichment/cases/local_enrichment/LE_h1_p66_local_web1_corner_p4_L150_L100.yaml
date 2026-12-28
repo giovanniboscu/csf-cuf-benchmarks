@@ -44,6 +44,7 @@ cuf:
 
 longitudinal:
   method: finite_element
+  basis: lagrange
   order: 3
   element_boundaries:
   - 0.0
