@@ -421,7 +421,7 @@ The reference metrics use 199 digitized displacement samples and 504 digitized s
 | NX118 T5 S50 | - | 1006.69 | 3.95 | 12.68 |
 | Total solver time | | **2277.06 (37 min 57.06 s)** | | |
 
-All solver executions completed with exit status 0 and zero reported swaps. Mesh generation times shown as - were not recorded in the supplied timing logs.
+All solver executions completed with exit status 0 and zero reported swaps.
 
 | Refinement pair | Field | Original L2 [%] | Reproduced L2 [%] | Threshold [%] | Result |
 |---|---|---:|---:|---:|---|
