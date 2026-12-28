@@ -1,5 +1,17 @@
 # FEM3D C-section benchmark - Manual reproducibility
 
+### OpenSees FEM3D Reference Model
+
+<p align="center">
+  <img src="img/opensees3dmodel.webp" width="70%" alt="OpenSees FEM3D mesh">
+</p>
+
+<p align="center">
+  <em>Three-dimensional OpenSees model with 38,940 H20 solid elements
+  and 182,263 nodes, featuring localized longitudinal mesh refinement
+  around the midspan.</em>
+</p>
+
 ## Scope and acceptance criteria
 
 This document reproduces the three-dimensional finite element reference for the C-section benchmark in Figure 9. The final reference can be reproduced independently of the convergence study. All commands are explicit and are intended to be executed individually in the indicated order.
