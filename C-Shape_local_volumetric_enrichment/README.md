@@ -177,6 +177,8 @@ $$
 
 giving 17,283 assembled displacement DOFs, exactly matching the solver output.
 
+[Local Volumetric Enrichment - Step-by-Step Guide](https://github.com/giovanniboscu/csf-cuf-benchmarks/blob/main/C-Shape_local_volumetric_enrichment/docs/local_enrichment.md)
+
 ## 4. Numerical results
 
 **[Numerical comparisons and all figures](docs/FIG9_comparisons.md)** - complete FEM3D validation, convergence study, volumetric enrichment and direct CUF-to-FEM3D comparisons.
