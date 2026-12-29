@@ -116,20 +116,38 @@ The following table provides direct access to the physical models, structural pr
 
 In the Lagrange configurations, E denotes the number of longitudinal finite elements and P denotes the polynomial interpolation order.
 
+
+
+
+
 ### Additional numerical investigations
 
-Additional configurations are retained to document the transition from Navier to Lagrange interpolation and the longitudinal convergence studies.
+The following configurations investigate the influence of the transverse
+expansion order, the longitudinal interpolation basis and the number
+of longitudinal finite elements.
 
-| Investigation | Case file |
-|---|---|
-| PV bending - Navier N18 | [bending_PV.yaml](cases/bending_PV.yaml) |
-| PV torsion - Navier N21 | [torsion_PV.yaml](cases/torsion_PV.yaml) |
-| TV bending - Navier N18 | [bending_TV.yaml](cases/bending_TV.yaml) |
-| TV bending - Navier N20 | [bending_TV_N20.yaml](cases/bending_TV_N20.yaml) |
-| TV bending - Lagrange refinement | [bending_TV_N18_E3_P6.yaml](cases/longitudinal_FE/bending_TV_N18_E3_P6.yaml) |
-| TV torsion - Lagrange refinement | [torsion_TV_N21_E3_P6.yaml](cases/longitudinal_FE/torsion_TV_N21_E3_P6.yaml) |
+| Investigation | Transverse approximation | Longitudinal basis | Elements × order | Numerical comparison | Case file |
+|---|---|---|---|---|---|
+| PV bending | Maclaurin N18 | Navier nodal | 1 × 2 | Navier → Lagrange E2 P6 at fixed N18 | [bending_PV.yaml](cases/bending_PV.yaml) |
+| PV torsion | Maclaurin N21 | Navier nodal | 1 × 2 | Navier → Lagrange E2 P6 at fixed N21 | [torsion_PV.yaml](cases/torsion_PV.yaml) |
+| TV bending | Maclaurin N18 | Navier nodal | 1 × 2 | Reference for N18 → N20 at fixed Navier basis, and Navier → Lagrange E2 P6 at fixed N18 | [bending_TV.yaml](cases/bending_TV.yaml) |
+| TV bending | Maclaurin N20 | Navier nodal | 1 × 2 | N18 → N20 at fixed Navier basis | [bending_TV_N20.yaml](cases/bending_TV_N20.yaml) |
+| TV bending | Maclaurin N18 | Lagrange | 3 × 6 | E2 P6 → E3 P6 at fixed N18 and P6 | [bending_TV_N18_E3_P6.yaml](cases/longitudinal_FE/bending_TV_N18_E3_P6.yaml) |
+| TV torsion | Maclaurin N21 | Lagrange | 3 × 6 | E2 P6 → E3 P6 at fixed N21 and P6 | [torsion_TV_N21_E3_P6.yaml](cases/longitudinal_FE/torsion_TV_N21_E3_P6.yaml) |
 
-These investigations support the selection of the final numerical configurations without increasing the number of physical CSF domains.
+N denotes the transverse Maclaurin expansion order.
+E denotes the number of longitudinal finite elements, and P denotes
+the longitudinal polynomial order in the Lagrange configurations.
+
+For each physical problem, geometry, material laws, loads and boundary
+conditions remain unchanged.
+
+These investigations support the selection of the final numerical
+configurations without increasing the number of physical CSF domains.
+
+
+
+
 
 ## Three-dimensional finite element reference
 
