@@ -220,6 +220,94 @@ The enrichment reduces the midspan axial stress error by **91.95%**, the maximum
 
 [Full-length profiles](output/fig9_final_comparison_fem3d/fig9_profiles.webp) · [Full-length absolute errors](output/fig9_errors_vs_fem3d/errors_full_span.webp) · [Midspan absolute errors](output/fig9_errors_vs_fem3d/errors_midspan.webp) · [Direct comparison data (CSV)](output/fig9_errors_vs_fem3d/metrics_vs_fem3d.csv)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## Axial stress near the clamped ends
+
+A closer inspection of the axial stress distribution along the free edge
+reveals a local irregularity near both clamped ends.
+
+The following figure compares the uniform LE22 configuration, the
+L150-L100 configuration with local volumetric enrichment around midspan,
+the P4 h28 configuration with additional refinement near the clamps,
+and the converged OpenSees H20 S50 reference solution.
+
+![Axial stress distribution along the free edge near both clamped ends](img/fig9_clamp_profiles_h28.webp)
+
+The dotted vertical lines identify the first and last internal element
+boundaries of the original 22-element longitudinal discretization.
+
+The LE22 and L150-L100 stress profiles are practically indistinguishable
+in these regions. The maximum absolute difference between the two
+configurations is approximately 0.0004 MPa at either end.
+
+Both configurations exhibit a local irregularity within the first
+and last longitudinal elements, particularly around 20-50 mm from
+the clamped ends. This behaviour is consistent with the resolution
+of the original longitudinal discretization in regions characterized
+by steep stress gradients.
+
+The P4 h28 configuration combines additional transverse enrichment
+near the clamped ends with local longitudinal mesh refinement,
+increasing the number of longitudinal elements from 22 to 28.
+
+With this configuration, the irregularity disappears from the plotted
+stress profiles at both ends, and the recovered axial stress follows
+the OpenSees H20 reference much more closely. Some differences remain
+in the immediate vicinity of the constrained boundaries.
+
+The comparison illustrates the importance of spatially targeted
+refinement. Enrichment around the concentrated load improves the
+solution in the central region, while resolving the stress gradients
+near the supports requires refinement in the corresponding end regions.
+
+The complete investigation, including the three-dimensional distribution
+of the enriched volumes, intermediate configurations, longitudinal mesh
+refinement and volumetric RMS error comparisons, is available in the
+companion benchmark.
+
+**[C-section with local volumetric enrichment and clamp refinement](../C-Shape_local_volumetric_enrichment_clamps/README.md)**
+
+### Reproducing the figure
+
+From the current benchmark directory, run:
+
+```bash
+python tools/plot_clamp_profiles_h28.py
+```
+
+The script reads the LE22, L150-L100 and OpenSees H20 S50 profiles
+from the current benchmark and retrieves the P4 h28 profile from
+the companion benchmark through a relative path
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ### Computational cost
 
 Measured on AMD Ryzen 7 8745HS, with 15 GiB of WSL2-visible RAM. The CUF counts are assembled displacement unknowns before the 450 KKT constraint multipliers. The FEM3D free displacement DOF count is obtained after imposing the clamps; the total count is also shown for clarity.
