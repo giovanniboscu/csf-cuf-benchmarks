@@ -335,7 +335,7 @@ All benchmark paths in this README are relative to its directory. The installed 
 | [tools/output_adapter.py](tools/output_adapter.py) | Solver output hook; samples the native displacement and stress field at longitudinal FE nodes and writes the case-local `profile.csv`. |
 | [tools/generate_fig9_uniform_LE.py](tools/generate_fig9_uniform_LE.py) | Reloads compiled CUF fields, checks checkpoint/model SHA-256 digests, evaluates 401-point profiles with analytical stress recovery and longitudinal one-sided limits, exports CSV and a comparison image. |
 | [tools/plot_expansion_volumes10.py](tools/plot_expansion_volumes10.py) | Reads the case and CSF geometry; plots each element-polygon volume with its active nodal expansion classes, including mixed transition elements. |
-| [fem3d/compare_fig9.py](fem3d/compare_fig9.py) | Plots numerical profiles and optionally the digitized published curves; reports published-reference metrics and midspan values. |
+| [fem3d/compare_fig9.py](fem3d/compare_fig9.py) | Plots numerical profiles and optionally the digitized published curves; exports computed midspan values; published-reference metrics are generated only when the ABAQUS overlay is enabled. |
 | [fem3d/compare_fem3d_errors.py](fem3d/compare_fem3d_errors.py) | Direct comparison of both CUF profiles with S50; common-grid relative L2, RMS and maximum absolute errors; full-length and midspan error plots. |
 | [fem3d/plot_fem3d_error_bars.py](fem3d/plot_fem3d_error_bars.py) | Generates comparative bar charts from the saved error and midspan metric tables. |
 
@@ -376,7 +376,8 @@ These components reside in the parent continuous-section-field repository and ar
 | [fem3d/solve_opensees.py](fem3d/solve_opensees.py) | Solves the model checkpoint with MUMPS and writes a self-contained solution checkpoint. |
 | [fem3d/h8_recovery.py](fem3d/h8_recovery.py) | Physical point location, H8/H20 interpolation and constitutive stress recovery from the displacement field. |
 | [fem3d/extract_profile.py](fem3d/extract_profile.py) | Recovers FEM3D Figure 9 CSV profiles from solved checkpoints, including one-sided stress values. |
-| [reference/abaqus/abaqus_w.csv](reference/abaqus/abaqus_w.csv), [reference/abaqus/abaqus_stress.csv](reference/abaqus/abaqus_stress.csv) | Digitized published displacement and stress curves. |
+| [reference/abaqus/abaqus_w.csv](reference/abaqus/abaqus_w.csv), [reference/abaqus/abaqus_stress.csv](reference/abaqus/abaqus_stress.csv) | Digitized published displacement and stress curves for external validation. |
+| [reference/sampling/fig9_extra_x_m.csv](reference/sampling/fig9_extra_x_m.csv) | Additional longitudinal sampling coordinates retained from the original validation grid; contains no displacement or stress values. |
 | [reference/PROVENANCE.txt](reference/PROVENANCE.txt) | Provenance of published-reference data and historical CSF regression profiles in `reference/csf/`. |
 | [docs/FEM3D_manual_reproducibility.md](docs/FEM3D_manual_reproducibility.md) | Detailed FEM3D manual reproduction and profile convergence procedure. |
 | [fig9_manual_steps_verified.sh](fig9_manual_steps_verified.sh) | Explicit collection of the verified FEM3D calculation steps for manual execution. |
@@ -436,8 +437,10 @@ python fem3d/extract_profile.py \
   output/C_contour_graded118_t5_s50_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 ```
+
+The coordinate-only CSV preserves the verified sampling grid independently of the digitized response files. All profile values come from the solved OpenSees checkpoint.
 
 ### Step 6 - Generate the final three-way profile comparison
 
@@ -449,6 +452,8 @@ python fem3d/compare_fig9.py \
   --no-abaqus \
   --out output/fig9_final_comparison_fem3d
 ```
+
+With `--no-abaqus`, the generated `metrics.csv` contains only the computed midspan values used by Step 8. The direct numerical error norms are generated separately in Step 7.
 
 ### Step 7 - Calculate direct errors relative to FEM3D
 

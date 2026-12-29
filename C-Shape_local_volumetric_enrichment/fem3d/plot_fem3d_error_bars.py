@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Bar-chart comparison of CUF accuracy relative to the FEM3D S50 reference.
 
-Inputs are the two existing numerical comparison CSV files. The ABAQUS
-comparison file supplies only the three computed midspan stress values;
-no digitized ABAQUS data, norms or curves are used by this plot.
+Inputs are the direct FEM3D error CSV and the computed midspan CSV
+produced by compare_fig9.py --no-abaqus. Both contain numerical results
+from the CUF and OpenSees models.
 """
 import argparse
 import csv

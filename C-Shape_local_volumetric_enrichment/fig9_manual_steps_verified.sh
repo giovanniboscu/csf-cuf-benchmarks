@@ -7,6 +7,7 @@
 # Measured on Ryzen 7 8745HS / WSL2 / 15 GiB WSL2-visible RAM.
 # NX108 and NX118 use 10 mm contour size, S60 6 mm, S50 5 mm.
 # No source copies or internal mesh tests.
+# The extra coordinate CSV preserves the verified sampling grid.
 set -e
 
 mkdir -p output
@@ -33,7 +34,7 @@ mkdir -p output
   output/C_contour_graded108_t5_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 
 # CASE 2 - NX118 T5 S100
 
@@ -57,7 +58,7 @@ mkdir -p output
   output/C_contour_graded118_t5_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 
 # 2.4 Axial direct L2 - 0.000095%, 0.804043%.
 python - <<'PY'
@@ -136,7 +137,7 @@ PY
   output/C_contour_graded118_t5_s60_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 
 # CASE 4 - NX118 T5 S50 (final)
 
@@ -160,7 +161,7 @@ PY
   output/C_contour_graded118_t5_s50_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 
 # 4.4 Compare with ABAQUS.
 python fem3d/compare_fig9.py \

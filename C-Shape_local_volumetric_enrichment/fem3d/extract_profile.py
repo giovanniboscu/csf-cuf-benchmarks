@@ -1,10 +1,10 @@
-"""Recover Figure 9 profiles from a solved H8 checkpoint in physical coordinates."""
+"""Recover Figure 9 profiles from a solved H8 or H20 checkpoint in physical coordinates."""
 import argparse
 from pathlib import Path
 import numpy as np
 from h8_recovery import locate,recover_gauss,bounding_boxes,stress_from_field
 
-def run(checkpoint,output,y_m=.1,z_m=.045,samples=201,reference_dir=None,stress_source="auto"):
+def run(checkpoint,output,y_m=.1,z_m=.045,samples=201,reference_dir=None,stress_source="auto",sample_coordinates=None):
     with np.load(checkpoint,allow_pickle=False) as d:
         if str(d["status"])!="solved_opensees": raise ValueError("Expected solved checkpoint")
         X=d["nodes"]; e=d["elements"]; u=d["displacement"]; stress=d["gauss_stress"]
@@ -25,6 +25,13 @@ def run(checkpoint,output,y_m=.1,z_m=.045,samples=201,reference_dir=None,stress_
             for name in ("abaqus_w.csv","abaqus_stress.csv"):
                 xp=np.loadtxt(Path(reference_dir)/name,delimiter=",",skiprows=1)[:,0]/l
                 xs=np.unique(np.r_[xs,xp[(xp>=xs[0])&(xp<=xs[-1])]])
+        # Optional geometry-only sampling grid, in physical metres.
+        # Retains the verified Figure 9 sampling without digitized responses.
+        if sample_coordinates is not None:
+            xp=np.loadtxt(sample_coordinates,delimiter=",",skiprows=1,ndmin=1)/l
+            if xp.ndim!=1 or not np.isfinite(xp).all():
+                raise ValueError("Expected finite, one-column sample coordinates")
+            xs=np.unique(np.r_[xs,xp[(xp>=xs[0])&(xp<=xs[-1])]])
         out=[]
         for x in xs:
             p=[x,y_m/l,z_m/l]
@@ -40,5 +47,6 @@ if __name__=="__main__":
     p.add_argument("checkpoint");p.add_argument("output")
     p.add_argument("--y-m",type=float,default=.1);p.add_argument("--z-m",type=float,default=.045);p.add_argument("--samples",type=int,default=201)
     p.add_argument("--reference-dir",type=Path,help="Also evaluate at digitized reference coordinates")
+    p.add_argument("--sample-coordinates",type=Path,help="Also evaluate at coordinates from a one-column x_m CSV")
     p.add_argument("--stress-source",choices=["auto","field","gauss"],default="auto")
-    a=p.parse_args();run(a.checkpoint,a.output,a.y_m,a.z_m,a.samples,a.reference_dir,a.stress_source)
+    a=p.parse_args();run(a.checkpoint,a.output,a.y_m,a.z_m,a.samples,a.reference_dir,a.stress_source,a.sample_coordinates)

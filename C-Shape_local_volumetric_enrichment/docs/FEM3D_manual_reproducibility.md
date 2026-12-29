@@ -20,7 +20,7 @@ This document reproduces the three-dimensional finite element reference for the 
 
 The physical model is defined by the CSF YAML inputs. The FEM3D mesh uses the single-contour representation of the C-shaped cross-section (area 0.00145 m², beam length 1 m), quadratic 20-node hexahedral elements (H20), SI units and OpenSeesPy with the MUMPS solver. The physical problem includes full end clamps and the point load defined in the case/problem YAML. All cases use the same physical data.
 
-The observation line is defined by transverse coordinates y = 0.1 m and z = 0.045 m. The longitudinal coordinate x is in metres; the vertical displacement is in mm, and the axial stress is in MPa. Profile extraction is based on the recovered finite element field, with 401 requested sampling points supplemented by the extraction procedure to represent the field and the relevant reference positions.
+The observation line is defined by transverse coordinates y = 0.1 m and z = 0.045 m. The longitudinal coordinate x is in metres; the vertical displacement is in mm, and the axial stress is in MPa. Profile extraction is based on the recovered finite element field, with 401 requested sampling points supplemented by the extraction procedure to represent the field and the additional longitudinal coordinates listed in `reference/sampling/fig9_extra_x_m.csv`. This file retains the original digitized sampling positions only, ensuring the same sampling grid without requiring the published response values during field recovery.
 
 Two independent direct profile refinement checks are prescribed:
 
@@ -135,7 +135,7 @@ The final reference is NX118 T5 S50, with the graded axial discretization explic
   output/C_contour_graded118_t5_s50_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 ```
 
 #### 4.4 Compare with ABAQUS
@@ -203,7 +203,7 @@ Measured solver time: 4 min 46.79 s. The mesh contains 21,060 H20 elements and 9
   output/C_contour_graded108_t5_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 ```
 
 ### 2. NX118 T5 S100
@@ -238,7 +238,7 @@ Measured solver time: 5 min 20.01 s. The mesh contains 23,010 H20 elements and 1
   output/C_contour_graded118_t5_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 ```
 
 #### 2.4 Direct longitudinal convergence check
@@ -341,7 +341,7 @@ Measured solver time: 11 min 03.57 s.
   output/C_contour_graded118_t5_s60_profile.csv \
   --y-m 0.1 --z-m 0.045 \
   --samples 401 --stress-source field \
-  --reference-dir reference/abaqus
+  --sample-coordinates reference/sampling/fig9_extra_x_m.csv
 ```
 
 ### 4. NX118 T5 S50 - final reference

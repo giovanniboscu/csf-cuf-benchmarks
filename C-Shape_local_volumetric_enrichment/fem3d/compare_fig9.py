@@ -1,4 +1,4 @@
-"""Compare independently recovered FEM3D profiles with digitized Figure 9."""
+"""Plot numerical Figure 9 profiles and optionally validate against the published curves."""
 import argparse,csv
 from pathlib import Path
 import numpy as np
@@ -45,16 +45,21 @@ def errors(d,ref,k,gap):
     return (100*np.sqrt(num/den) if den>0 else np.nan),count
 def run(profiles,output,refdir=ROOT/"reference/abaqus",show_abaqus=True):
     output=Path(output); output.mkdir(parents=True,exist_ok=True)
-    refs=[read_ref(Path(refdir)/n) for n in ("abaqus_w.csv","abaqus_stress.csv")]
+    refs=[read_ref(Path(refdir)/n) for n in ("abaqus_w.csv","abaqus_stress.csv")] if show_abaqus else None
     data=[(str(Path(p).parent.name)+"/"+Path(p).stem,read_profile(p)) for p in profiles]
     rows=[]
     for name,d in data:
         row={"profile":name}
-        for k,r,g,key in [(1,refs[0],np.inf,"w"),(2,refs[1],.012,"sigma_left"),(3,refs[1],.012,"sigma_right")]:
-            row[key+"_L2_pct"],row[key+"_samples"]=errors(d,r,k,g)
+        # Midspan values are physical results from the numerical profile.
+        # The published-reference error fields belong solely to external validation.
+        for k,key in [(1,"w"),(2,"sigma_left"),(3,"sigma_right")]:
+            if show_abaqus:
+                r=refs[0 if k==1 else 1]
+                row[key+"_L2_pct"],row[key+"_samples"]=errors(d,r,k,np.inf if k==1 else .012)
             row[key+"_midspan"]=np.interp(.5,d[:,0],d[:,k]) if d[0,0]<=.5<=d[-1,0] else np.nan
-        row["table1_w_error_pct"]=100*abs(row["w_midspan"]+3.441)/3.441
-        row["table1_sigma_left_error_pct"]=100*abs(row["sigma_left_midspan"]-259.8)/259.8
+        if show_abaqus:
+            row["table1_w_error_pct"]=100*abs(row["w_midspan"]+3.441)/3.441
+            row["table1_sigma_left_error_pct"]=100*abs(row["sigma_left_midspan"]-259.8)/259.8
         rows.append(row)
     if rows:
         with (output/"metrics.csv").open("w",newline="") as f:
@@ -144,7 +149,7 @@ def run(profiles,output,refdir=ROOT/"reference/abaqus",show_abaqus=True):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("profiles",nargs="*");p.add_argument("--out",type=Path,default=ROOT/"fem3d/output/fig9")
     p.add_argument("--reference-only",action="store_true")
-    p.add_argument("--no-abaqus",action="store_true",help="Hide ABAQUS from figures; keep numerical metrics unchanged")
+    p.add_argument("--no-abaqus",action="store_true",help="Plot numerical profiles and export midspan values only; do not read published reference data")
     a=p.parse_args()
     if not a.profiles and not a.reference_only: p.error("Supply profiles or --reference-only")
     if a.profiles and a.reference_only: p.error("Select profiles OR --reference-only")

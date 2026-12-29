@@ -22,7 +22,7 @@ $$
 
 The reference is the finer solution in the refinement study and S50 in the CUF comparison. The integrals are evaluated exactly for the piecewise-linear reconstruction on the union of profile coordinates. The right stress limit is used at the beginning of each interval and the left limit at its end. At an interval with endpoint values p and q, the squared integral is $\Delta x(p^2+pq+q^2)/3$.
 
-The external digitized-reference indicator instead uses trapezoidal integration on the available digitized coordinates, with stress gaps greater than 0.012 m excluded. The displacement comparison uses 199 reference samples and the stress comparison uses 504. The external indicators and the direct numerical line norms are reported separately.
+The external digitized-reference indicator instead uses trapezoidal integration on the available digitized coordinates, with stress gaps greater than 0.012 m excluded. The displacement comparison uses 199 reference samples and the stress comparison uses 504. The external indicators and the direct numerical line norms are reported separately. In numerical-only plotting mode (`--no-abaqus`), `metrics.csv` contains the computed midspan values only. The direct CUF-to-S50 norms are written to `metrics_vs_fem3d.csv`. The external validation retains its own error metrics.
 
 ## 2. External validation of the FEM3D reference
 
