@@ -338,6 +338,12 @@ At the shared longitudinal nodes the left-hand stress limit is used for the curv
 
 The end-region plots use locally adjusted vertical scales to display the effects of the enrichment and mesh refinement at the supports. These profiles show one displacement component and one stress component on the selected material line. The regional volume metrics below quantify the complete three-dimensional response throughout each end region.
 
+**Resolution of the axial stress gradient near the clamps.** The enlarged profiles reveal numerical undulations in the uniform LE22 axial stress curve, particularly over x = 0.020-0.050 m and the mirrored interval x = 0.950-0.980 m. The departures from the OpenSees curve include a nearly flat portion and a change of slope near the original longitudinal element boundaries at x = 0.05 and 0.95 m. These features are much less evident in the full-span plot.
+
+The P4 h28 configuration follows the OpenSees H20 S50 stress distribution more closely over both end regions and better resolves the steep gradient immediately adjacent to the clamps. Its vertical displacement profile also approaches the FEM3D result. At the clamp itself, the plotted axial stresses are approximately -28 MPa for LE22, -36 MPa for P4 h28 and -33 MPa for FEM3D.
+
+The visual improvement over the end regions is consistent with the independent volume integration: the displacement vector error decreases from 2.626933% to 1.486676%, and the stress tensor error decreases from 11.314381% to 4.616182% in region A, with essentially identical results in the mirrored region E. These correspond to relative reductions of **43.41% and 59.20%**, respectively. The two enlarged plots therefore provide a direct graphical illustration of the effect of combining localized transverse enrichment with longitudinal mesh refinement.
+
 Additional profile results:
 
 - [CSF-CUF LE22 and P4 h28 profiles](output/cuf_profiles_h28.webp)
