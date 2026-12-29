@@ -1,0 +1,49 @@
+# Physical C-section contour only; SI units.
+CSF:
+  sections:
+    S0:
+      z: 0.0
+      polygons:
+      - name: channel
+        weight: 71700000000.0
+        vertices:
+        - - 0.0
+          - -0.05
+        - - 0.1
+          - -0.05
+        - - 0.1
+          - -0.045
+        - - 0.005
+          - -0.045
+        - - 0.005
+          - 0.045
+        - - 0.1
+          - 0.045
+        - - 0.1
+          - 0.05
+        - - 0.0
+          - 0.05
+    S1:
+      z: 1.0
+      polygons:
+      - name: channel
+        weight: 71700000000.0
+        vertices:
+        - - 0.0
+          - -0.05
+        - - 0.1
+          - -0.05
+        - - 0.1
+          - -0.045
+        - - 0.005
+          - -0.045
+        - - 0.005
+          - 0.045
+        - - 0.1
+          - 0.045
+        - - 0.1
+          - 0.05
+        - - 0.0
+          - 0.05
+  shear_weight_laws:
+  - iso(0.3)

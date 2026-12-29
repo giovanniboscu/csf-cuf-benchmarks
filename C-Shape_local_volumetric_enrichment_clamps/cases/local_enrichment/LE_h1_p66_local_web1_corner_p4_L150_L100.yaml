@@ -1,0 +1,92 @@
+case:
+  name: LE_h1_p66_local_web1_corner_p4_L150_L100
+problem:
+  yaml: ../../problem/C12_h1_edge.yaml
+  load_adapter: csf.cuf.adapters.problem.loads.double_clamped_point_load
+  constraint_adapter: csf.cuf.adapters.problem.constraints.full_clamp_node_dependent
+cuf:
+  basis: nodal_mixed
+  order: 4
+  basis_options:
+    expansions:
+      E0:
+        family: LE
+        default_order: 2
+        polygon_orders: {}
+
+      E1:
+        family: LE
+        default_order: 2
+        polygon_orders:
+          top_flange_4_0: 6
+          top_flange_5_0: 6
+
+      E2:
+        family: LE
+        default_order: 2
+        polygon_orders:
+          top_flange_4_0: 6
+          top_flange_5_0: 6
+          web_0_1: 4
+          top_web_corner_0_0: 4
+
+    node_groups:
+      - nodes: [0, 26]
+        expansion: E0
+      - nodes: [27, 29]
+        expansion: E1
+      - nodes: [30, 36]
+        expansion: E2
+      - nodes: [37, 39]
+        expansion: E1
+      - nodes: [40, 66]
+        expansion: E0     
+
+longitudinal:
+  method: finite_element
+  basis: lagrange
+  order: 3
+  element_boundaries:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.15000000000000002
+  - 0.2
+  - 0.26666666666666666
+  - 0.33333333333333337
+  - 0.4
+  - 0.42500000000000004
+  - 0.45
+  - 0.475
+  - 0.5
+  - 0.525
+  - 0.55
+  - 0.575
+  - 0.6
+  - 0.6666666666666666
+  - 0.7333333333333334
+  - 0.8
+  - 0.8500000000000001
+  - 0.9
+  - 0.95
+  - 1.0
+  gauss_order: 5
+  material_polynomial_degree: 0
+section_integration:
+  method: fixed_gauss_polygon
+  gauss_order: 9
+solver:
+  correctionMITC: false
+  verifyMITCAssembly: false
+  equilibration:
+    iterations: 3
+sampling:
+  stations:
+  - 0.0
+  - 0.5
+  - 1.0
+  displacement_samples: 201
+  stress_grid: 41
+output:
+  adapter: ../../tools/output_adapter.py
+  directory: ../../output/LE_h1_p66_local_web1_corner_p4_L150_L100

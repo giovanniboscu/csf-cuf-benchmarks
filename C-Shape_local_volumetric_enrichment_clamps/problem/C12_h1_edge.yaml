@@ -1,0 +1,10 @@
+model:
+  csf_yaml: ../models/C12_h1.yaml
+problem:
+  type: double_clamped_point_load
+  x_fraction: 0.5
+  point:
+    y: 0.1
+    z: 0.05
+  components:
+    z: -1000.0
