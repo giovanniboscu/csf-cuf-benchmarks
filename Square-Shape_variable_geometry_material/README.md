@@ -20,6 +20,24 @@ The same physical beam is represented using different polygonal subdivisions of 
 |---|---|
 | ![One-polygon model](img/geometry_1domain.webp) | ![Sixteen-polygon model](img/geometry_16domains.webp) |
 
+## Numerical results
+
+---
+>### Coordinate system convention
+>
+>The transverse coordinate axes are displayed differently in CSF-CUF
+>and in Murín et al. (2025). In the reference article, the positive
+>y-axis points upwards and the positive z-axis points to the left,
+>whereas in the CSF-CUF plots the positive y-axis points to the right
+>and the positive z-axis points upwards.
+>
+>Consequently, the cross-sectional stress maps appear rotated by 90°
+>relative to those published in Figures 11 and 13 of the reference
+>article. This difference is due to the graphical orientation of the
+>coordinate system.
+---
+
+### Axial tension
 ### Cross-sectional domains
 
 Additional transverse subdivisions are used to investigate the torsional response without changing the physical geometry or material distribution.
