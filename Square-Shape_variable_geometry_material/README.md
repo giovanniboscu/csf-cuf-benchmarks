@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <em>Figure. Schematic representation of the cantilever beam,
+  <em>Schematic representation of the cantilever beam,
   with clamped boundary conditions at the left end and a
   concentrated transverse load at the free end.</em>
 </p>
