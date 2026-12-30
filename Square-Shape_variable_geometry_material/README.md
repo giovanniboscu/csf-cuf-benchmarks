@@ -107,17 +107,7 @@ or the continuous material distribution.
 The colour gradient from red to blue illustrates its continuous
 longitudinal variation, from tungsten at the clamped end
 to aluminium at the free end.*
-### Geometry and transverse discretization
 
-The same physical beam is represented using different polygonal subdivisions of its cross-section.
-
-| One polygon | Sixteen polygons |
-|---|---|
-| ![One-polygon model](img/geometry_1domain.webp) | ![Sixteen-polygon model](img/geometry_16domains.webp) |
-
-*The weight represents the local value of Young's modulus.
-The colour gradient from red to blue illustrates its continuous
-variation along the beam, from higher to lower stiffness values.*
 
 
 #### Physical model definition files
