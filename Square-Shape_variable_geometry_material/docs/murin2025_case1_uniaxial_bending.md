@@ -1,4 +1,4 @@
-# Murín et al. (2025) — Case 1: uniaxial bending
+# Murín et al. (2025) - Case 1: uniaxial bending
 
 ## 1. Reference and scope
 
@@ -26,6 +26,8 @@ All calculations use metres (m), newtons (N) and pascals (Pa). Tables also use m
 
 ### Geometry and material
 
+![Tapered square-section geometry](../img/geometry_1domain.webp)
+
 The square side $a(x)$, cross-sectional area $A(x)$ and second moments of area $I_y(x), I_z(x)$ are
 
 $$
@@ -52,6 +54,10 @@ $$
 
 The material is isotropic at each station. The independently prescribed moduli determine the local Poisson ratio by $\nu(x)=E(x)/(2G(x))-1$; it is not prescribed as a constant.
 
+| Young's modulus | Shear modulus |
+|---|---|
+| ![Young's modulus](../img/section_properties/young_modulus.webp) | ![Shear modulus](../img/section_properties/shear_modulus.webp) |
+
 The physical model is specified in [models/geometry.yaml](../models/geometry.yaml).
 
 ### Load and boundary conditions
@@ -60,7 +66,7 @@ The physical model is specified in [models/geometry.yaml](../models/geometry.yam
 - One concentrated transverse force of +100 N acts at the free-end centroid, at solver coordinates (0.1, 0, 0) m, in the positive y direction.
 - No axial force, torsion or second transverse force is applied.
 
-The problem definition is [problems/bending.yaml](../problems/bending.yaml). The load adapter is [physical_point_load.py](../adapters/loads/physical_point_load.py), and the constraint adapter is [physical_start_section_clamp.py](../adapters/constraints/physical_start_section_clamp.py).
+The problem definition is [problems/bending.yaml](../problems/bending.yaml). The load adapter is `physical_point_load.py` (provided by the CSF-CUF library), and the constraint adapter is `physical_start_section_clamp.py` (provided by the CSF-CUF library).
 
 The authors' beam solution uses a concentrated end force. The paper states that its three-dimensional ANSYS Solid 185 model distributes the end load over the free-end section nodes. The present point-load model has the same resultant for this benchmark, but not the same local load distribution. This distinction must be retained when interpreting local stresses at the ends.
 
@@ -102,9 +108,9 @@ The physical model and the numerical approximation are specified independently. 
 
 Run the following commands from the root of the benchmark directory, with the project Python environment activated. The postprocessor `plot_strain_stress_boundary_v10.py` must support the fixed-coordinate longitudinal line workflow. No external solid-element analysis is required.
 
-For a complete execution of all steps, run `bash run_axial.sh`. Alternatively, execute the individual commands below. Keep the case name `axial` and the output directory `output/axial` unchanged when modifying the discretization. The suffix `_eq1` denotes the first equilibration result, not a discretization.
+For a complete execution of all steps, run `bash run_bending.sh`. Alternatively, execute the individual commands below. Keep the case name `bending` and the output directory `output/bending` unchanged when modifying the discretization. The suffix `_eq1` denotes the first equilibration result, not a discretization.
 
-### Step 1 — Solve
+### Step 1 - Solve
 
 ```bash
 csf-cuf cases/bending.yaml
@@ -112,12 +118,12 @@ csf-cuf cases/bending.yaml
 
 This produces the continuous solved-field checkpoint and the station displacement report in `output/bending/`:
 
-- [response_eq1.txt](../output/bending/response_eq1.txt)
-- [bending_eq1.cuf.npz](../output/bending/bending_eq1.cuf.npz)
+- `output/bending/response_eq1.txt`
+- `output/bending/bending_eq1.cuf.npz`
 
 All subsequent steps evaluate the same checkpoint without solving again.
 
-### Step 2 — Figure 8b: centroidal deflection
+### Step 2 - Figure 8b: centroidal deflection
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -132,11 +138,11 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
 
 The fixed transverse coordinates y = z = 0 identify the centroidal axis. The continuous field is directly sampled at 201 equally spaced longitudinal stations, including both ends.
 
-![Reproduction of Figure 8b: transverse deflection along the centroidal axis](../output/bending/fig8b/bending_eq1/longitudinal_line_y_0.0_z_0.0/uy_along_line.png)
+![Reproduction of Figure 8b: transverse deflection along the centroidal axis](../img/bending/fig8b_uy.png)
 
-Numerical data: [sampled_longitudinal_line_fields.csv](../output/bending/fig8b/bending_eq1/longitudinal_line_y_0.0_z_0.0/sampled_longitudinal_line_fields.csv), [uy_along_line.csv](../output/bending/fig8b/bending_eq1/longitudinal_line_y_0.0_z_0.0/figure_csv/uy_along_line.csv).
+Numerical data: `output/bending/fig8b/bending_eq1/longitudinal_line_y_0.0_z_0.0/sampled_longitudinal_line_fields.csv`, `output/bending/fig8b/bending_eq1/longitudinal_line_y_0.0_z_0.0/figure_csv/uy_along_line.csv`.
 
-### Step 3 — Figure 10a: longitudinal normal stress
+### Step 3 - Figure 10a: longitudinal normal stress
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -149,11 +155,11 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
 
 The sampling follows the four moving vertices of the tapered cross-section, not a straight line at fixed transverse coordinates. The two compressive traces correspond to vertices 1 and 2, using zero-based vertex numbering. The postprocessor uses the normalized abscissa $s=x/L$, whereas the paper uses physical x in metres.
 
-![Reproduction of Figure 10a: longitudinal normal stress at the four section vertices](../output/bending/fig10a/bending_eq1/sigma_xx_along_boundary.png)
+![Reproduction of Figure 10a: longitudinal normal stress at the four section vertices](../img/bending/fig10a_sigma_xx.png)
 
-Numerical data: [sigma_xx_along_boundary.csv](../output/bending/fig10a/bending_eq1/figure_csv/sigma_xx_along_boundary.csv).
+Numerical data: `output/bending/fig10a/bending_eq1/figure_csv/sigma_xx_along_boundary.csv`.
 
-### Step 4 — Figure 11a: cross-sectional normal stress
+### Step 4 - Figure 11a: cross-sectional normal stress
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -166,11 +172,11 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
 
 The map contains 120 × 120 = 14,400 interior cell samples, directly evaluated on the middle section. The reference map in the paper depicts the symmetry-equivalent bending direction, so the orientation of its stress bands differs by 90 degrees from this plot.
 
-![Reproduction of Figure 11a: longitudinal normal stress on the middle section](../output/bending/fig11a/bending_eq1/transverse_x_0p05/sigma_xx_transverse.png)
+![Reproduction of Figure 11a: longitudinal normal stress on the middle section](../img/bending/fig11a_sigma_xx.png)
 
-Numerical data: [sigma_xx_transverse.csv](../output/bending/fig11a/bending_eq1/transverse_x_0p05/figure_csv/sigma_xx_transverse.csv), [sampled_transverse_fields.npz](../output/bending/fig11a/bending_eq1/transverse_x_0p05/sampled_transverse_fields.npz).
+Numerical data: `output/bending/fig11a/bending_eq1/transverse_x_0p05/figure_csv/sigma_xx_transverse.csv`, `output/bending/fig11a/bending_eq1/transverse_x_0p05/sampled_transverse_fields.npz`.
 
-### Step 5 — Perimeter stress extrema
+### Step 5 - Perimeter stress extrema
 
 The interior map does not include the physical boundary. Recover the perimeter stresses independently at the clamped end and middle section, using the same checkpoint.
 
@@ -190,26 +196,28 @@ done
 
 Numerical data:
 
-- [Perimeter at x = 0](../output/bending/perimeters/bending_eq1/transverse_x_0/perimeter/boundary/sampled_perimeter_fields.csv)
-- [Perimeter at x = 0.05 m](../output/bending/perimeters/bending_eq1/transverse_x_0p05/perimeter/boundary/sampled_perimeter_fields.csv)
+- Perimeter at x = 0: `output/bending/perimeters/bending_eq1/transverse_x_0/perimeter/boundary/sampled_perimeter_fields.csv`
+- Perimeter at x = 0.05 m: `output/bending/perimeters/bending_eq1/transverse_x_0p05/perimeter/boundary/sampled_perimeter_fields.csv`
 
-### Step 6 — Numerical validation
+### Step 6 - Numerical validation
 
 Run the benchmark-specific validation script from the same directory:
 
 ```bash
-python3 validate_murin2025_bending.py
+python3 tools/validate_murin2025_bending.py
 ```
 
-The script reads the numerical exports from Steps 2–5. It does not digitize the published curves or recalculate the structural solution. The script [validate_murin2025_bending.py](../validate_murin2025_bending.py) writes the [complete comparison table](../output/bending/validation.csv) in comma-separated values (CSV) format.
+The script reads the numerical exports from Steps 2-5. It does not digitize the published curves or recalculate the structural solution. The script [validate_murin2025_bending.py](../tools/validate_murin2025_bending.py) writes the complete comparison table: `output/bending/validation.csv` in comma-separated values (CSV) format.
 
 ## 5. Numerical validation results
 
 ### Table 2 / Figure 8b
 
+![Centroidal deflection](../img/bending/fig8b_uy.png)
+
 Free-end transverse displacement, compared with the bending column of Table 2 on page 10:
 
-| Published reference | Reference [mm] | CSF–CUF [mm] | Relative magnitude difference |
+| Published reference | Reference [mm] | CSF-CUF [mm] | Relative magnitude difference |
 |---|---:|---:|---:|
 | Murín et al. beam element | 0.274300 | 0.274477970 | +0.0649% |
 | ANSYS Solid 185 | 0.274000 | 0.274477970 | +0.1744% |
@@ -246,6 +254,8 @@ It is a comparison over the actual sampled points, not a continuous volume-integ
 
 ### Figure 10a
 
+![Longitudinal normal stress](../img/bending/fig10a_sigma_xx.png)
+
 The published values on page 13 are compared with the two compressive vertex traces.
 
 | Quantity | Paper | Vertex 1 | Vertex 2 |
@@ -255,21 +265,23 @@ The published values on page 13 are compared with the two compressive vertex tra
 | Minimum sampled stress [MPa] | −71.100 | −70.945131 | −70.945111 |
 | Position of minimum [mm] | 50.0 | 49.5 | 49.5 |
 | Stress at free tip [MPa] | 0 (analytical) | +1.336734 | +1.336733 |
-| Relative discrete L2 error, 201 stations [%] | — | 0.701613 | 0.701577 |
-| Maximum absolute error against analytical curve [MPa] | — | 2.982993 | 2.982882 |
+| Relative discrete L2 error, 201 stations [%] | - | 0.701613 | 0.701577 |
+| Maximum absolute error against analytical curve [MPa] | - | 2.982993 | 2.982882 |
 
 The relative magnitude differences at the clamp and midpoint are approximately −4.97% and −0.22%, respectively. The largest differences are at the ends. The computed tip stress is not exactly zero, and this residual is retained in the comparison. The boundary conditions, local end-load representation and finite kinematic approximation can affect these stresses; their individual contributions have not been isolated.
 
-### Figure 11a — same-point comparison with the analytical field
+### Figure 11a - same-point comparison with the analytical field
+
+![Midspan normal stress](../img/bending/fig11a_sigma_xx.png)
 
 All 14,400 interior samples are compared with the analytical formula at their actual coordinates. These are not perimeter extrema.
 
-| Quantity | Analytical | CSF–CUF |
+| Quantity | Analytical | CSF-CUF |
 |---|---:|---:|
 | Minimum interior stress [MPa] | −70.518519 | −70.602478 |
 | Maximum interior stress [MPa] | +70.518519 | +70.602492 |
-| Relative discrete L2 error [%] | — | 0.105717 |
-| Maximum absolute stress error [MPa] | — | 0.161962 |
+| Relative discrete L2 error [%] | - | 0.105717 |
+| Maximum absolute stress error [MPa] | - | 0.161962 |
 | Maximum antisymmetry residual [MPa] | 0 | 0.000027705 |
 
 The antisymmetry residual is the maximum absolute value of the sum of the stresses at mirrored positions (y,z) and (−y,z). The nearly antisymmetric distribution is consistent with the purely transverse load and the symmetric section.
@@ -278,7 +290,7 @@ The antisymmetry residual is the maximum absolute value of the sum of the stress
 
 The reference in the text on page 13 for uniaxial bending at the middle section is ±70.97 MPa, obtained with ANSYS Solid 185 elements.
 
-| Quantity | Published reference [MPa] | CSF–CUF [MPa] | Relative magnitude difference |
+| Quantity | Published reference [MPa] | CSF-CUF [MPa] | Relative magnitude difference |
 |---|---:|---:|---:|
 | Maximum sampled perimeter tension, x = 0.05 m | +70.970 | +71.195808 | +0.3182% |
 | Minimum sampled perimeter stress, x = 0.05 m | −70.970 | −71.195794 | +0.3182% |

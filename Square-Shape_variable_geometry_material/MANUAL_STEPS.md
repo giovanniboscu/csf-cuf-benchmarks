@@ -1,6 +1,6 @@
-# Manual verification worksheet - Case 1
+# Manual reproduction - Case 1
 
-Run from the root of this directory in the same activated software environment used for the previous benchmark. The commands below are independent steps. Stop and inspect the result at each stage; do not run the complete workflow until manual verification is finished.
+Run from the root of the benchmark directory with the Python environment activated. The commands below reproduce the individual stages of the benchmark. See the [installation guide](../docs/Installation.md).
 
 ## 0. Environment and input files
 
@@ -12,16 +12,22 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 --help
 find models problems cases tools -type f | sort
 ```
 
-Check that the visualizer supports `--longitudinal-line`, `--line-y`, `--line-z`, `--vertices`, `--csv` and `--transverse-x`. No output directory should exist before the first calculation.
+Check that the visualizer supports `--longitudinal-line`, `--line-y`, `--line-z`, `--vertices`, `--csv` and `--transverse-x`.
 
 ## 1. Common geometry and material
 
-Optional visual inspection of the three equivalent geometry representations using the native geometry tool:
+![geometry 1domain](img/geometry_1domain.webp)
+
+![geometry 16domains](img/geometry_16domains.webp)
+
+![section 4domains z 000mm](img/section_4domains_z_000mm.webp)
+
+![section 16domains z 080mm](img/section_16domains_z_080mm.webp)
+
+Optional visual inspection of the original geometry using the native geometry tool:
 
 ```bash
 csf-actions models/geometry.yaml models/actions.yaml
-csf-actions models/geometry_4domains.yaml models/actions_4domains.yaml
-csf-actions models/geometry_16domains.yaml models/actions_16domains.yaml
 ```
 
 The main quantitative check and reproduction of Figures 6a-7b (article p. 9):
@@ -34,7 +40,27 @@ Expected endpoint quantities: cross-section area 0.0001 and 0.000025 square metr
 
 Inspect `output/section_properties/validation.csv` and figures `fig6a.webp`, `fig6b.webp`, `fig7a.webp`, `fig7b.webp`.
 
+![Section properties fig6a](img/section_properties/fig6a.webp)
+
+![Section properties fig6b](img/section_properties/fig6b.webp)
+
+![Section properties fig7a](img/section_properties/fig7a.webp)
+
+![Section properties fig7b](img/section_properties/fig7b.webp)
+
 ## 2. Axial tension
+
+![fig8a mean ux](img/axial/fig8a_mean_ux.png)
+
+![fig9 mean sigma xx](img/axial/fig9_mean_sigma_xx.png)
+
+![ux along line](img/axial/ux_along_line.png)
+
+![sigma xx along line](img/axial/sigma_xx_along_line.png)
+
+![ux transverse](img/axial/ux_transverse.png)
+
+![sigma xx transverse](img/axial/sigma_xx_transverse.png)
 
 ### Solve
 
@@ -78,6 +104,12 @@ Baseline section-mean terminal displacement: approximately 0.001173764 mm. The p
 Output: `output/axial/validation.csv`.
 
 ## 3. Uniaxial bending
+
+![fig8b uy](img/bending/fig8b_uy.png)
+
+![fig10a sigma xx](img/bending/fig10a_sigma_xx.png)
+
+![fig11a sigma xx](img/bending/fig11a_sigma_xx.png)
 
 ### Solve
 
@@ -138,6 +170,10 @@ Baseline terminal transverse displacement: approximately 0.274478 mm. Output: `o
 
 ## 4. Biaxial bending
 
+![fig10b sigma xx](img/biaxial_bending/fig10b_sigma_xx.png)
+
+![fig11b sigma xx](img/biaxial_bending/fig11b_sigma_xx.png)
+
 ### Solve
 
 ```bash
@@ -187,6 +223,14 @@ Baseline transverse tip components: approximately 0.274477 and 0.274481 mm; mids
 
 ## 5. Torsion
 
+![fig8c rotation](img/torsion/fig8c_rotation.png)
+
+![fig12 shear](img/torsion/fig12_shear.png)
+
+![fig13a tau xy](img/torsion/fig13a_tau_xy.png)
+
+![fig13b tau xy](img/torsion/fig13b_tau_xy.png)
+
 ### Optional transverse refinement solves
 
 ```bash
@@ -213,7 +257,7 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --csv output/torsion/fig8c/fields.csv --output-dir output/torsion/fig8c
 
 wc -l output/torsion/fig8c/fields.csv
-python3 tools/plot_murin2025_torsion_rotation.py
+python3 tools/plot_murin2025_torsion_rotation.py --fields output/torsion/fig8c/fields.csv
 ```
 
 Expected 5,026 CSV lines (header included). Inspect `output/torsion/fig8c/fig8c_rotation.png`.
@@ -228,7 +272,7 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --csv output/torsion/fig12/fields.csv --output-dir output/torsion/fig12
 
 wc -l output/torsion/fig12/fields.csv
-python3 tools/plot_murin2025_torsion_stress.py
+python3 tools/plot_murin2025_torsion_stress.py --fields output/torsion/fig12/fields.csv
 ```
 
 Expected 12,865 CSV lines including header. Inspect `output/torsion/fig12/fig12_shear.png`.
@@ -256,14 +300,14 @@ find output/torsion/fig13{a,b} -name 'tau_xy_transverse.*'
 ### Validate
 
 ```bash
-python3 tools/validate_murin2025_torsion.py
+python3 tools/validate_murin2025_torsion.py --root output/torsion
 ```
 
 Baseline terminal twist from corners: 0.006002506 rad; side-midpoint mean: 0.005811085 rad. Expected 72 comparison and diagnostic rows in `output/torsion/validation.csv`.
 
-## 6. Automatic workflows, only after manual verification
+## 6. Automatic workflows
 
-Use a fresh extraction of this input archive for each independent clean test. Do not copy previous output directories into the fresh workspace.
+The individual and complete workflows can be executed directly from the benchmark directory.
 
 Individual workflows:
 

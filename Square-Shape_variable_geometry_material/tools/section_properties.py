@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Murín (2025), Case 1: physical model checks and Figures 6a–7b.
+"""Murín (2025), Case 1: physical model checks and Figures 6a-7b.
 
 Only the reference curves use the paper's analytical definitions.
 All computed geometry and material properties come from the CSF model.

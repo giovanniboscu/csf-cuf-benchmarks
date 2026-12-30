@@ -71,11 +71,11 @@ def main():
     with (out/"shear_interface_samples.csv").open("w",newline="") as f:
         w=csv.writer(f);w.writerow(["x_m","side","point","polygon_index","signed_stress_MPa"]);w.writerows(raw)
     fig,ax=plt.subplots(figsize=(8,5))
-    ax.plot(x,d[:,1],"k--",label="Murín – beam solution")
-    ax.plot(x,d[:,2],label="CSF-CUF – mean |τxy| at side midpoints")
-    ax.fill_between(x,d[:,3],d[:,4],alpha=.2,label="CSF-CUF – sampled range")
-    ax.scatter([.05,.08],[11.3,22.3],facecolors="none",edgecolors="red",zorder=4,label="ANSYS – Fig. 12/13")
-    ax.set(xlabel="x [m]",ylabel="Shear stress magnitude [MPa]",title="Case 1 – torsion, Fig. 12")
+    ax.plot(x,d[:,1],"k--",label="Murín - beam solution")
+    ax.plot(x,d[:,2],label="CSF-CUF - mean |τxy| at side midpoints")
+    ax.fill_between(x,d[:,3],d[:,4],alpha=.2,label="CSF-CUF - sampled range")
+    ax.scatter([.05,.08],[11.3,22.3],facecolors="none",edgecolors="red",zorder=4,label="ANSYS - Fig. 12/13")
+    ax.set(xlabel="x [m]",ylabel="Shear stress magnitude [MPa]",title="Case 1 - torsion, Fig. 12")
     ax.grid(alpha=.25);ax.legend();fig.tight_layout()
     fig.savefig(out/"fig12_shear.png",dpi=220);plt.close(fig)
     with (out/"fig12_comparison.csv").open("w",newline="") as f:

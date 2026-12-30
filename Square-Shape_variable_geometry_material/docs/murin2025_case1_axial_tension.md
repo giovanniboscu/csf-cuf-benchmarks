@@ -1,4 +1,4 @@
-# Murín et al. (2025) — Case 1: axial tension
+# Murín et al. (2025) - Case 1: axial tension
 
 ## 1. Reference and scope
 
@@ -16,6 +16,8 @@ FGM means functionally graded material. Case 1 has a linearly tapered square sec
 The scope is axial tension only. Three supplementary plots document the local response of the concentrated end load. Published curves are not digitized: comparisons use the printed numerical data and the independent analytical beam expressions.
 
 ## 2. Physical model
+
+![Tapered square-section geometry](../img/geometry_1domain.webp)
 
 All calculations use metres (m), newtons (N) and pascals (Pa). Tables also use millimetres (mm), gigapascals (GPa, one billion pascals) and megapascals (MPa, one million pascals). Let $x$ denote distance along the beam and $y,z$ the transverse solver coordinates. The length is $L=0.1\,\mathrm{m}$.
 
@@ -49,11 +51,15 @@ The material is isotropic at each station. The independently prescribed moduli d
 
 The physical model is specified in [models/geometry.yaml](../models/geometry.yaml).
 
+| Young's modulus | Shear modulus |
+|---|---|
+| ![Young's modulus](../img/section_properties/young_modulus.webp) | ![Shear modulus](../img/section_properties/shear_modulus.webp) |
+
 ### Load and boundary conditions
 
 The entire initial section is clamped. A single concentrated axial tensile force of +100 N acts at the free-end centroid, at solver coordinates (0.1, 0, 0) m. No transverse force or torque is applied.
 
-The problem is defined in [problems/axial.yaml](../problems/axial.yaml), using [physical_point_load.py](../adapters/loads/physical_point_load.py) and [physical_start_section_clamp.py](../adapters/constraints/physical_start_section_clamp.py). The load component is x: 100.0. The paper's beam model uses the same axial force resultant; its three-dimensional ANSYS Solid 185 model distributes the force equally across the end-section nodes (page 11). Thus, identical section resultants do not imply identical local boundary tractions.
+The problem is defined in [problems/axial.yaml](../problems/axial.yaml), using [physical_point_load.py](https://github.com/giovanniboscu/continuous-section-field/blob/main/src/csf/cuf/adapters/problem/loads/physical_point_load.py) and [physical_start_section_clamp.py](https://github.com/giovanniboscu/continuous-section-field/blob/main/src/csf/cuf/adapters/problem/constraints/physical_start_section_clamp.py). The load component is x: 100.0. The paper's beam model uses the same axial force resultant; its three-dimensional ANSYS Solid 185 model distributes the force equally across the end-section nodes (page 11). Thus, identical section resultants do not imply identical local boundary tractions.
 
 ### Coordinate conventions
 
@@ -89,16 +95,16 @@ Run from the root of the benchmark directory with the project Python environment
 
 For a complete execution of all steps, run `bash run_axial.sh`. Alternatively, execute the individual commands below. Keep the case name `axial` and the output directory `output/axial` unchanged when modifying the discretization. The suffix `_eq1` denotes the first equilibration result, not a discretization.
 
-### Step 1 — Solve
+### Step 1 - Solve
 
 ```bash
 csf-cuf cases/axial.yaml
 ```
 
-- [Station displacement report](../output/axial/response_eq1.txt)
-- [Solved displacement-field checkpoint](../output/axial/axial_eq1.cuf.npz)
+- `output/axial/response_eq1.txt`
+- `output/axial/axial_eq1.cuf.npz`
 
-### Step 2 — Figure 8a: centroidal displacement (supplementary local-response trace)
+### Step 2 - Figure 8a: centroidal displacement (supplementary local-response trace)
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -108,11 +114,11 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --points 201 --output-dir output/axial/fig8a
 ```
 
-![Axial displacement along the centroidal axis](../output/axial/fig8a/axial_eq1/longitudinal_line_y_0.0_z_0.0/ux_along_line.png)
+![Axial displacement along the centroidal axis](../img/axial/ux_along_line.png)
 
-Data: [ux_along_line.csv](../output/axial/fig8a/axial_eq1/longitudinal_line_y_0.0_z_0.0/figure_csv/ux_along_line.csv). The central displacement is influenced by the point force near the free end. It is not the section-average elongation.
+Data: `output/axial/fig8a/axial_eq1/longitudinal_line_y_0.0_z_0.0/figure_csv/ux_along_line.csv`. The central displacement is influenced by the point force near the free end. It is not the section-average elongation.
 
-### Step 3 — Supplementary free-end maps
+### Step 3 - Supplementary free-end maps
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -122,35 +128,35 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --output-dir output/axial/tip_map
 ```
 
-![Free-end axial displacement field](../output/axial/tip_map/axial_eq1/transverse_x_0p1/ux_transverse.png)
+![Free-end axial displacement field](../img/axial/ux_transverse.png)
 
-![Free-end longitudinal normal stress field](../output/axial/tip_map/axial_eq1/transverse_x_0p1/sigma_xx_transverse.png)
+![Free-end longitudinal normal stress field](../img/axial/sigma_xx_transverse.png)
 
-Data: [ux_transverse.csv](../output/axial/tip_map/axial_eq1/transverse_x_0p1/figure_csv/ux_transverse.csv), [sigma_xx_transverse.csv](../output/axial/tip_map/axial_eq1/transverse_x_0p1/figure_csv/sigma_xx_transverse.csv).
+Data: `output/axial/tip_map/axial_eq1/transverse_x_0p1/figure_csv/ux_transverse.csv`, `output/axial/tip_map/axial_eq1/transverse_x_0p1/figure_csv/sigma_xx_transverse.csv`.
 
 The maps use 120 × 120 = 14,400 interior cell samples. They illustrate the local response but are not figures published in the reference article.
 
-### Step 4 — Figures 8a and 9: section-average quantities
+### Step 4 - Figures 8a and 9: section-average quantities
 
 ```bash
-python3 axial_section_average.py
+python3 tools/axial_section_average.py
 ```
 
-The [section integration script](../axial_section_average.py) evaluates the solved displacement and constitutive stress fields using the original geometry and material providers. It uses third-order polygon Gauss quadrature and 201 uniformly spaced longitudinal stations. The analytical reference is evaluated independently.
+The [section integration script](../tools/axial_section_average.py) evaluates the solved displacement and constitutive stress fields using the original geometry and material providers. It uses third-order polygon Gauss quadrature and 201 uniformly spaced longitudinal stations. The analytical reference is evaluated independently.
 
-![Figure 8a: section-average axial displacement and analytical beam reference](../output/axial/section_average/fig8a_mean_ux.png)
+![Figure 8a: section-average axial displacement and analytical beam reference](../img/axial/fig8a_mean_ux.png)
 
-![Figure 9: section-average normal stress, analytical beam reference and published solid-element values](../output/axial/section_average/fig9_mean_sigma_xx.png)
+![Figure 9: section-average normal stress, analytical beam reference and published solid-element values](../img/axial/fig9_mean_sigma_xx.png)
 
-Data: [axial_section_average.csv](../output/axial/section_average/axial_section_average.csv).
+Data: `output/axial/section_average/axial_section_average.csv`.
 
-### Step 5 — Numerical validation
+### Step 5 - Numerical validation
 
 ```bash
-python3 validate_murin2025_axial.py
+python3 tools/validate_murin2025_axial.py
 ```
 
-The [validation script](../validate_murin2025_axial.py) reads the numerical section-average and tip-map data and writes [murin2025_full_axial_validation.csv](../output/axial/validation.csv). It includes all axial numerical values published in Table 2 and on page 13, full sampled-curve comparisons against the analytical reference, axial equilibrium and supplementary tip-map statistics.
+The [validation script](../tools/validate_murin2025_axial.py) reads the numerical section-average and tip-map data and writes `output/axial/validation.csv`. It includes all axial numerical values published in Table 2 and on page 13, full sampled-curve comparisons against the analytical reference, axial equilibrium and supplementary tip-map statistics.
 
 ## 5. Analytical reference and validation
 
@@ -174,17 +180,21 @@ Here $dA$ denotes an infinitesimal cross-sectional area and the integration cove
 
 ### Table 2 and Figure 8a
 
+![Section-average axial displacement](../img/axial/fig8a_mean_ux.png)
+
 | Reference | Axial tip displacement [mm] | Section mean difference | Center displacement difference |
 |---|---:|---:|---:|
 | Murín et al., Table 2 | 0.001167000 | +0.5796% | +27.9937% |
 | ANSYS Solid 185, Table 2 | 0.001700000 | −30.9551% | −12.1361% |
 | Analytical beam reference | 0.001167282 | +0.5553% | +27.9628% |
-| Computed section mean | 0.001173764 | — | — |
-| Computed center | 0.001493686 | — | — |
+| Computed section mean | 0.001173764 | - | - |
+| Computed center | 0.001493686 | - | - |
 
 The signed relative difference is 100 times the computed value minus the comparison value, divided by the absolute comparison value. The printed ANSYS value is retained exactly as published, even though Figure 8a visually ends near 1.2 × 10⁻⁶ m rather than 1.70 × 10⁻⁶ m. This apparent internal inconsistency is not resolved by the available source data. No corrected external value is assumed.
 
 ### Figure 9 and printed normal stress values
+
+![Section-average normal stress](../img/axial/fig9_mean_sigma_xx.png)
 
 | Position [mm] | Murín, p. 13 [MPa] | Exact beam reference [MPa] | Computed section mean [MPa] | Difference from exact reference |
 |---:|---:|---:|---:|---:|
@@ -199,6 +209,10 @@ The signed relative difference is 100 times the computed value minus the compari
 | 80 | 2.79 | 2.778160 | −0.4244% |
 
 ### Full sampled-curve comparison
+
+| Centroidal displacement | Centroidal normal stress |
+|---|---|
+| ![Centroidal displacement](../img/axial/ux_along_line.png) | ![Centroidal normal stress](../img/axial/sigma_xx_along_line.png) |
 
 Let $q_i$ be a computed quantity and $r_i$ its analytical reference at sampled station $i$, with $n=201$ stations. The relative discrete Euclidean norm error (L2) is
 
@@ -215,6 +229,10 @@ $$
 The maximum sampled error of each quantity occurs at the free end. The minimum and maximum axial resultants over the 201 stations are 99.812852 N and 100.503379 N; the maximum deviation from the prescribed 100 N is 0.503379 N. These are discrete sampled comparisons, not continuous volume-integrated errors.
 
 ### Supplementary local free-end response
+
+| Axial displacement | Longitudinal normal stress |
+|---|---|
+| ![Free-end displacement](../img/axial/ux_transverse.png) | ![Free-end stress](../img/axial/sigma_xx_transverse.png) |
 
 | Quantity | Minimum interior sample | Maximum interior sample | Interior grid mean |
 |---|---:|---:|---:|

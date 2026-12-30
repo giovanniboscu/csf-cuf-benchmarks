@@ -10,14 +10,57 @@ This benchmark reproduces Case 1 of Murín et al. (2025):
 
 The benchmark considers a tapered square-section cantilever beam with longitudinally varying elastic material properties.
 
-Four loading conditions are investigated:
-
-- Axial tension
-- Uniaxial bending
-- Biaxial bending
-- Torsion
-
 The physical model is defined using the Continuous Section Field (CSF), while the structural response is computed using the Carrera Unified Formulation (CUF).
+
+### Geometry and transverse discretization
+
+The same physical beam is represented using different polygonal subdivisions of its cross-section.
+
+| One polygon | Sixteen polygons |
+|---|---|
+| ![One-polygon model](img/geometry_1domain.webp) | ![Sixteen-polygon model](img/geometry_16domains.webp) |
+
+### Cross-sectional domains
+
+Additional transverse subdivisions are used to investigate the torsional response without changing the physical geometry or material distribution.
+
+| Four domains | Sixteen domains |
+|---|---|
+| ![Four domains](img/section_4domains_z_000mm.webp) | ![Sixteen domains](img/section_16domains_z_080mm.webp) |
+
+### Variable material properties
+
+Young's modulus and shear modulus vary continuously along the longitudinal axis.
+
+| Young's modulus | Shear modulus |
+|---|---|
+| ![Young's modulus](img/section_properties/young_modulus.webp) | ![Shear modulus](img/section_properties/shear_modulus.webp) |
+
+![Shear modulus distribution](img/shear_modulus_domains_q03_q04.webp)
+
+### Geometric section properties
+
+The cross-sectional area, second moments of area and torsion constant vary continuously along the beam.
+
+| Cross-sectional area | Second moment of area |
+|---|---|
+| ![Area](img/section_properties/area.webp) | ![Second moment](img/section_properties/second_moment.webp) |
+
+![Torsion constant](img/section_properties/torsion_constant.webp)
+
+### Sectional stiffnesses
+
+The sectional stiffnesses are evaluated directly from the physical model and compared with the reference expressions reported by Murin et al.
+
+| Axial stiffness | Bending stiffness |
+|---|---|
+| ![Axial stiffness](img/section_properties/fig6a.webp) | ![Bending stiffness](img/section_properties/fig6b.webp) |
+
+| Shear stiffness | Torsional stiffness |
+|---|---|
+| ![Shear stiffness](img/section_properties/fig7a.webp) | ![Torsional stiffness](img/section_properties/fig7b.webp) |
+
+![Weighted section properties](img/sectional_weighted_properties.webp)
 
 ## Numerical models
 
@@ -25,11 +68,63 @@ The baseline models use one longitudinal finite element of polynomial order 20 a
 
 Axial tension and bending use one transverse domain. The baseline torsion model uses sixteen transverse domains. Additional torsion configurations with one and four domains are provided for refinement studies.
 
+## Numerical results
+
+### Axial tension
+
+The axial response is investigated through longitudinal displacement and normal stress distributions, including section-average quantities and local fields.
+
+| Mean axial displacement | Mean axial normal stress |
+|---|---|
+| ![Mean displacement](img/axial/fig8a_mean_ux.png) | ![Mean normal stress](img/axial/fig9_mean_sigma_xx.png) |
+
+| Free-end axial displacement | Free-end normal stress |
+|---|---|
+| ![Axial displacement map](img/axial/ux_transverse.png) | ![Normal stress map](img/axial/sigma_xx_transverse.png) |
+
+[Detailed axial tension results](docs/murin2025_case1_axial_tension.md)
+
+### Uniaxial bending
+
+The transverse displacement and longitudinal normal stress distributions are compared with the published reference results.
+
+| Transverse displacement | Longitudinal normal stress |
+|---|---|
+| ![Transverse displacement](img/bending/fig8b_uy.png) | ![Longitudinal stress](img/bending/fig10a_sigma_xx.png) |
+
+![Normal stress at midspan](img/bending/fig11a_sigma_xx.png)
+
+[Detailed uniaxial bending results](docs/murin2025_case1_uniaxial_bending.md)
+
+### Biaxial bending
+
+The combined transverse loading produces a biaxial bending response, investigated through longitudinal stress distributions and cross-sectional stress fields.
+
+| Longitudinal normal stress | Cross-sectional normal stress |
+|---|---|
+| ![Longitudinal stress](img/biaxial_bending/fig10b_sigma_xx.png) | ![Cross-sectional stress](img/biaxial_bending/fig11b_sigma_xx.png) |
+
+[Detailed biaxial bending results](docs/murin2025_case1_biaxial_bending.md)
+
+### Torsion
+
+The torsional response is investigated through longitudinal twist, shear stress distributions and cross-sectional shear stress fields.
+
+| Torsional rotation | Longitudinal shear stress |
+|---|---|
+| ![Torsional rotation](img/torsion/fig8c_rotation.png) | ![Longitudinal shear stress](img/torsion/fig12_shear.png) |
+
+| Shear stress at 50 mm | Shear stress at 80 mm |
+|---|---|
+| ![Shear stress at 50 mm](img/torsion/fig13a_tau_xy.png) | ![Shear stress at 80 mm](img/torsion/fig13b_tau_xy.png) |
+
+[Detailed torsion results](docs/murin2025_case1_torsion.md)
+
 ## Reproducibility
 
 The benchmark requires the Continuous Section Field / Carrera Unified Formulation (CSF-CUF) software installed in an active Python environment.
 
-For step-by-step reproduction, follow [MANUAL_STEPS.md](MANUAL_STEPS.md).
+See the [installation guide](../docs/Installation.md) and the [manual reproduction procedure](MANUAL_STEPS.md).
 
 To execute the complete benchmark:
 
@@ -44,6 +139,8 @@ Individual loading conditions can also be executed separately:
 
 All numerical results are generated under output/.
 
+The manual and automated workflows have been verified to produce identical numerical response reports and validation tables.
+
 ## Repository structure
 
 | Directory | Contents |
@@ -56,12 +153,3 @@ All numerical results are generated under output/.
 | img/ | Benchmark figures |
 
 Load and constraint adapters are provided directly by the CSF-CUF library.
-
-## Numerical validation
-
-- [Axial tension](docs/murin2025_case1_axial_tension.md)
-- [Uniaxial bending](docs/murin2025_case1_uniaxial_bending.md)
-- [Biaxial bending](docs/murin2025_case1_biaxial_bending.md)
-- [Torsion](docs/murin2025_case1_torsion.md)
-
-The manual and automated workflows have been verified to produce identical numerical response reports and validation tables.

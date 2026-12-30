@@ -1,4 +1,4 @@
-# Murín et al. (2025) — Case 1: biaxial bending
+# Murín et al. (2025) - Case 1: biaxial bending
 
 ## 1. Reference and scope
 
@@ -20,6 +20,12 @@ Figure 8b is already reproduced in the uniaxial benchmark. The current biaxial d
 All calculations use metres (m), newtons (N) and pascals (Pa). Tables also use millimetres (mm), gigapascals (GPa, one billion pascals) and megapascals (MPa, one million pascals). Let $x$ denote distance along the beam and $y,z$ the transverse solver coordinates. The length is $L=0.1\,\mathrm{m}$.
 
 ### Geometry and material
+
+![Tapered square-section model](../img/geometry_1domain.webp)
+
+| Young’s modulus | Shear modulus |
+|---|---|
+| ![Young’s modulus](../img/section_properties/young_modulus.webp) | ![Shear modulus](../img/section_properties/shear_modulus.webp) |
 
 The square side $a(x)$, cross-sectional area $A(x)$ and second moments of area $I_y(x), I_z(x)$ are
 
@@ -53,7 +59,7 @@ The physical model is specified in [models/geometry.yaml](../models/geometry.yam
 
 The entire initial section is clamped. A concentrated force at the free-end centroid has solver components (0, 100, 100) N; the force location is (0.1, 0, 0) m. There is no applied axial force or torsional moment. The geometry uses coordinates (X, Y, Z), with Z longitudinal; the solver uses (x, y, z) = (Z, X, Y). With these load signs, the corner with both solver transverse coordinates positive is compressed. The opposite corner is in tension. This is equivalent to the paper's orientation by symmetry of the square section and the simultaneous load directions.
 
-The [problem definition](../problems/biaxial_bending.yaml) uses the existing [physical point load](../adapters/loads/physical_point_load.py) and [physical start-section clamp](../adapters/constraints/physical_start_section_clamp.py) adapters. The article's external ANSYS Solid 185 model distributes the end loads over the terminal nodes; the point-load model has the same resultants but a different local load distribution.
+The [problem definition](../problems/biaxial_bending.yaml) uses the existing `physical_point_load` and `physical_start_section_clamp` adapters. The article's external ANSYS Solid 185 model distributes the end loads over the terminal nodes; the point-load model has the same resultants but a different local load distribution.
 
 ## 3. Numerical approximation
 
@@ -89,18 +95,18 @@ bash run_biaxial_bending.sh
 
 The following commands give the individual steps. Keep the case name `biaxial_bending` and the output directory `output/biaxial_bending` unchanged when modifying the discretization. The suffix `_eq1` identifies the first equilibration result.
 
-### Step 1 — Solve
+### Step 1 - Solve
 
 ```bash
 csf-cuf cases/biaxial_bending.yaml
 ```
 
-- [Station displacement report](../output/biaxial_bending/response_eq1.txt)
-- [Solved displacement-field checkpoint](../output/biaxial_bending/biaxial_bending_eq1.cuf.npz)
+- Station displacement report (`output/biaxial_bending/response_eq1.txt`)
+- Solved displacement-field checkpoint (`output/biaxial_bending/biaxial_bending_eq1.cuf.npz`)
 
 All subsequent steps evaluate the same checkpoint.
 
-### Step 2 — Figure 10b: longitudinal normal stress
+### Step 2 - Figure 10b: longitudinal normal stress
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -110,11 +116,11 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --output-dir output/biaxial_bending/fig10b
 ```
 
-![Figure 10b: longitudinal normal stresses at the four moving section corners](../output/biaxial_bending/fig10b/biaxial_bending_eq1/sigma_xx_along_boundary.png)
+![Figure 10b: longitudinal normal stresses at the four moving section corners](../img/biaxial_bending/fig10b_sigma_xx.png)
 
-Data: [sigma_xx_along_boundary.csv](../output/biaxial_bending/fig10b/biaxial_bending_eq1/figure_csv/sigma_xx_along_boundary.csv). The corner traces use physical moving coordinates; the postprocessor abscissa is normalized by the beam length.
+Data: sigma_xx_along_boundary.csv (`output/biaxial_bending/fig10b/biaxial_bending_eq1/figure_csv/sigma_xx_along_boundary.csv`). The corner traces use physical moving coordinates; the postprocessor abscissa is normalized by the beam length.
 
-### Step 3 — Figure 11b: normal stress map at midspan
+### Step 3 - Figure 11b: normal stress map at midspan
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -124,11 +130,11 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --output-dir output/biaxial_bending/fig11b
 ```
 
-![Figure 11b: biaxial normal stress map on the middle section](../output/biaxial_bending/fig11b/biaxial_bending_eq1/transverse_x_0p05/sigma_xx_transverse.png)
+![Figure 11b: biaxial normal stress map on the middle section](../img/biaxial_bending/fig11b_sigma_xx.png)
 
-Data: [sigma_xx_transverse.csv](../output/biaxial_bending/fig11b/biaxial_bending_eq1/transverse_x_0p05/figure_csv/sigma_xx_transverse.csv). The 120 × 120 grid contains 14,400 interior cell samples. The neutral axis is the transverse diagonal with opposing coordinates.
+Data: sigma_xx_transverse.csv (`output/biaxial_bending/fig11b/biaxial_bending_eq1/transverse_x_0p05/figure_csv/sigma_xx_transverse.csv`). The 120 × 120 grid contains 14,400 interior cell samples. The neutral axis is the transverse diagonal with opposing coordinates.
 
-### Step 4 — Perimeter samples
+### Step 4 - Perimeter samples
 
 ```bash
 for x in 0.0 0.05; do
@@ -141,16 +147,16 @@ for x in 0.0 0.05; do
 done
 ```
 
-- [Clamped-section perimeter](../output/biaxial_bending/perimeters/biaxial_bending_eq1/transverse_x_0/perimeter/boundary/sampled_perimeter_fields.csv)
-- [Midspan perimeter](../output/biaxial_bending/perimeters/biaxial_bending_eq1/transverse_x_0p05/perimeter/boundary/sampled_perimeter_fields.csv)
+- Clamped-section perimeter (`output/biaxial_bending/perimeters/biaxial_bending_eq1/transverse_x_0/perimeter/boundary/sampled_perimeter_fields.csv`)
+- Midspan perimeter (`output/biaxial_bending/perimeters/biaxial_bending_eq1/transverse_x_0p05/perimeter/boundary/sampled_perimeter_fields.csv`)
 
-### Step 5 — Numerical validation
+### Step 5 - Numerical validation
 
 ```bash
-python3 validate_murin2025_biaxial_bending.py
+python3 tools/validate_murin2025_biaxial_bending.py
 ```
 
-The [validation script](../validate_murin2025_biaxial_bending.py) reads the station report and comma-separated values (CSV) data from the above steps and generates [validation.csv](../output/biaxial_bending/validation.csv). Neither the stress recovery nor comparisons require solving again.
+The [validation script](../tools/validate_murin2025_biaxial_bending.py) reads the station report and comma-separated values (CSV) data from the above steps and generates validation.csv (`output/biaxial_bending/validation.csv`). Neither the stress recovery nor comparisons require solving again.
 
 ## 5. Analytical reference
 
@@ -174,7 +180,7 @@ For nonzero reference extrema, the signed relative magnitude difference is $100(
 
 ## 6. Baseline numerical results
 
-### Table 2 — individual transverse displacement components
+### Table 2 - individual transverse displacement components
 
 | Reference | Published [mm] | Computed along y [mm] | Difference | Computed along z [mm] | Difference |
 |---|---:|---:|---:|---:|---:|
@@ -183,7 +189,9 @@ For nonzero reference extrema, the signed relative magnitude difference is $100(
 
 The relative difference between transverse components is 0.0015348%; centroidal axial tip displacement is approximately 1.07 × 10⁻¹⁰ mm. The small departure from exact symmetry is retained.
 
-### Figure 10b — corner traces
+### Figure 10b - corner traces
+
+![Longitudinal corner stresses](../img/biaxial_bending/fig10b_sigma_xx.png)
 
 | Quantity | Paper or analytical reference | Tensile corner | Compressive corner |
 |---|---:|---:|---:|
@@ -192,19 +200,21 @@ The relative difference between transverse components is 0.0015348%; centroidal 
 | Extreme sampled stress [MPa] | ±142.2 | +141.8904900 | −141.8904879 |
 | Extreme stress location [m] | 0.05 | 0.0495 | 0.0495 |
 | Free-tip stress [MPa] | 0 (analytical) | −2.673480646 | +2.673489708 |
-| Relative discrete L2 error [%] | — | 0.701383984 | 0.701384663 |
-| Maximum absolute error [MPa] | — | 5.964890 | 5.964910 |
+| Relative discrete L2 error [%] | - | 0.701383984 | 0.701384663 |
+| Maximum absolute error [MPa] | - | 5.964890 | 5.964910 |
 
 The tensile reference follows the symmetry of the analytical compressive corner described in the text. The clamp compressive magnitude differs by −4.970758% and the midspan compressive magnitude by −0.219814% from the published beam values. The maximum absolute stresses at the two neutral corners are 0.00217549 and 0.00217275 MPa, respectively. End effects and finite approximation errors are retained rather than removed.
 
-### Figure 11b — same-point interior-grid comparison
+### Figure 11b - same-point interior-grid comparison
+
+![Midspan normal stress map](../img/biaxial_bending/fig11b_sigma_xx.png)
 
 | Quantity | Exact analytical reference | Computed |
 |---|---:|---:|
 | Minimum interior stress [MPa] | −141.037037 | −140.713331 |
 | Maximum interior stress [MPa] | +141.037037 | +140.713332 |
-| Relative discrete L2 error [%] | — | 0.105719652 |
-| Maximum absolute error [MPa] | — | 0.323706110 |
+| Relative discrete L2 error [%] | - | 0.105719652 |
+| Maximum absolute error [MPa] | - | 0.323706110 |
 | Maximum central antisymmetry residual [MPa] | 0 | 0.000010388 |
 | Maximum y-z interchange residual [MPa] | 0 | 0.001527383 |
 | Mean interior stress [MPa] | 0 | 0.000002101 |
@@ -214,6 +224,10 @@ Central antisymmetry is checked by adding the stress at opposite points (y,z) an
 The interior-grid extrema differ by approximately +0.0095% in magnitude from the published ANSYS extrema of ±140.7 MPa. This is an extrema comparison across different samplings, not an external same-point field error.
 
 ### Perimeter stresses
+
+![Midspan normal stress field](../img/biaxial_bending/fig11b_sigma_xx.png)
+
+The figure shows the interior field; perimeter extrema are evaluated separately in the tables below.
 
 | Station | Comparison | Reference [MPa] | Computed minimum [MPa] | Computed maximum [MPa] |
 |---|---|---:|---:|---:|

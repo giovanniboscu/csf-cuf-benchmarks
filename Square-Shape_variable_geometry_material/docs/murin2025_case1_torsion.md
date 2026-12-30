@@ -1,4 +1,4 @@
-# Murín et al. (2025) — Case 1: torsion
+# Murín et al. (2025) - Case 1: torsion
 
 ## 1. Reference and scope
 
@@ -15,7 +15,7 @@ The Continuous Section Field (CSF) describes the physical member, and the Carrer
 | Figure 13b | 14 | Transverse shear stress map at 80 mm |
 | Numerical values in the text | 13 | Shear stress values at four stations and two solid-element extrema |
 
-Figure 5 and Figures 6–7 describe the shared physical geometry and stiffnesses. This document covers the torsional response; it does not duplicate the common section-property analysis. No published curve has been digitized. The beam reference curves are reconstructed from the article's equations; the ANSYS Solid 185 results are compared at the numerical values explicitly published in the article. ANSYS is the name of the external finite element software; Solid 185 identifies its solid element.
+Figure 5 and Figures 6-7 describe the shared physical geometry and stiffnesses. This document covers the torsional response; it does not duplicate the common section-property analysis. No published curve has been digitized. The beam reference curves are reconstructed from the article's equations; the ANSYS Solid 185 results are compared at the numerical values explicitly published in the article. ANSYS is the name of the external finite element software; Solid 185 identifies its solid element.
 
 ## 2. Physical model
 
@@ -46,18 +46,35 @@ Here GPa denotes gigapascals, or one billion pascals. The material is isotropic 
 
 The section coordinates used in the geometry are $(X,Y,Z)$, with $Z$ longitudinal. The solver coordinates are $(x,y,z)=(Z,X,Y)$, without reversal of direction.
 
+
+| One polygon | Sixteen polygons |
+|---|---|
+| ![One polygon](../img/geometry_1domain.webp) | ![Sixteen polygons](../img/geometry_16domains.webp) |
+
+| Four domains | Sixteen domains |
+|---|---|
+| ![Four domains](../img/section_4domains_z_000mm.webp) | ![Sixteen domains](../img/section_16domains_z_080mm.webp) |
+
+| Young's modulus | Shear modulus |
+|---|---|
+| ![Young's modulus](../img/section_properties/young_modulus.webp) | ![Shear modulus](../img/section_properties/shear_modulus.webp) |
+
+![Shear modulus distribution](../img/shear_modulus_domains_q03_q04.webp)
+
+![Torsional stiffness](../img/section_properties/fig7b.webp)
+
 ### Torque and boundary conditions
 
 The entire initial section is clamped. A pure terminal torque of $M_x=1\,\mathrm{N\,m}$ is applied at $x=L$ using continuous tangential tractions over the terminal section. The adapter recovers the surface geometry and normalizes its tractions to the prescribed torque. There is no resultant force and no applied bending moment.
 
 Files:
 
-- [Original physical geometry](../models/geometry.yaml) — one polygon.
+- [Original physical geometry](../models/geometry.yaml) - one polygon.
 - [Four-domain representation](../models/geometry_4domains.yaml).
-- [Sixteen-domain representation](../models/geometry_16domains.yaml) — baseline.
-- [Terminal torque adapter](../adapters/loads/physical_end_section_torque.py).
-- [Physical clamp adapter](../adapters/constraints/physical_start_section_clamp.py).
-- [Problem definition](../problems/torsion_16domains.yaml).
+- [Sixteen-domain representation](../models/geometry_16domains.yaml) - baseline.
+- Terminal torque adapter (provided by the installed library: `csf/cuf/adapters/loads/physical_end_section_torque.py`).
+- Physical clamp adapter (provided by the installed library: `csf/cuf/adapters/constraints/physical_start_section_clamp.py`).
+- [Problem definition](../problems/torsion.yaml).
 
 The polygon subdivision does not alter the outer square or the modulus laws. In the baseline execution the terminal area is $2.5\times10^{-5}\,\mathrm{m^2}$, its polar second moment of area is $1.04166666667\times10^{-10}\,\mathrm{m^4}$, and the torque is exactly 1 N m to reported precision. The force resultant is numerically zero (transverse components below $1.2\times10^{-14}$ N).
 
@@ -65,7 +82,7 @@ The paper describes end loading using nodal forces in its solid model (p. 11). T
 
 ## 3. Numerical approximation
 
-The baseline is [cases/torsion_16domains.yaml](../cases/torsion_16domains.yaml).
+The baseline is [cases/torsion.yaml](../cases/torsion.yaml).
 
 | Parameter | Baseline |
 |---|---|
@@ -110,83 +127,83 @@ bash run_torsion.sh
 
 [run_torsion.sh](../run_torsion.sh) reads the geometry, output location, case name and the single equilibration setting from the declared configuration files. It executes the solve, generates all four figures and produces the complete numerical validation. An alternative case may be supplied as its first argument. Changing the longitudinal mesh or polynomial order does not require changing the script. Use a distinct output directory if changing the case name and retaining previous results. The twist and shear scripts require the physical corners and side midpoints to be present in the exported vertex sampling; this holds for the four- and sixteen-domain models, but not for the single-domain vertex-only export.
 
-### Step 1 — Solve
+### Step 1 - Solve
 
 ```bash
-csf-cuf cases/torsion_16domains.yaml
+csf-cuf cases/torsion.yaml
 ```
 
-- [Station displacement report](../output/torsion_16domains/response_eq1.txt)
-- [Solved displacement-field checkpoint](../output/torsion_16domains/torsion_16domains_eq1.cuf.npz)
+- Station displacement report: `output/torsion/response_eq1.txt`
+- Solved displacement-field checkpoint: `output/torsion/torsion_eq1.cuf.npz`
 
 The commands below show the baseline paths explicitly. The complete script resolves them dynamically.
 
-### Step 2 — Table 2 and Figure 8c
+### Step 2 - Table 2 and Figure 8c
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --csf-yaml models/geometry_16domains.yaml \
-    --checkpoint output/torsion_16domains/torsion_16domains_eq1.cuf.npz \
+    --checkpoint output/torsion/torsion_eq1.cuf.npz \
     --points 201 --vertices unique --no-plots --no-figure-csv \
-    --csv output/torsion_16domains/fig8c/fields.csv \
-    --output-dir output/torsion_16domains/fig8c
+    --csv output/torsion/fig8c/fields.csv \
+    --output-dir output/torsion/fig8c
 
-python3 plot_murin2025_torsion_rotation.py
+python3 tools/plot_murin2025_torsion_rotation.py
 ```
 
 The extraction contains 25 distinct physical vertices per station and 5,025 samples in total.
 
-- [Extracted fields](../output/torsion_16domains/fig8c/fields.csv)
-- [Rotation curves](../output/torsion_16domains/fig8c/rotation.csv)
-- [Table 2 numerical comparison](../output/torsion_16domains/fig8c/table2_rotation.csv)
+- Extracted fields: `output/torsion/fig8c/fields.csv`
+- Rotation curves: `output/torsion/fig8c/rotation.csv`
+- Table 2 numerical comparison: `output/torsion/fig8c/table2_rotation.csv`
 
-### Step 3 — Figure 12
+### Step 3 - Figure 12
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --csf-yaml models/geometry_16domains.yaml \
-    --checkpoint output/torsion_16domains/torsion_16domains_eq1.cuf.npz \
+    --checkpoint output/torsion/torsion_eq1.cuf.npz \
     --points 201 --vertices all --no-plots --no-figure-csv \
-    --csv output/torsion_16domains/fig12/fields.csv \
-    --output-dir output/torsion_16domains/fig12
+    --csv output/torsion/fig12/fields.csv \
+    --output-dir output/torsion/fig12
 
-python3 plot_murin2025_torsion_stress.py
+python3 tools/plot_murin2025_torsion_stress.py
 ```
 
 All 64 polygon-vertex identities are retained per station (12,864 samples), including coincident points belonging to neighbouring domains.
 
-- [Longitudinal shear stresses](../output/torsion_16domains/fig12/shear_along_beam.csv)
-- [Individual domain-side samples](../output/torsion_16domains/fig12/shear_interface_samples.csv)
-- [Published-value comparison](../output/torsion_16domains/fig12/fig12_comparison.csv)
+- Longitudinal shear stresses: `output/torsion/fig12/shear_along_beam.csv`
+- Individual domain-side samples: `output/torsion/fig12/shear_interface_samples.csv`
+- Published-value comparison: `output/torsion/fig12/fig12_comparison.csv`
 
-### Step 4 — Figures 13a and 13b
+### Step 4 - Figures 13a and 13b
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --csf-yaml models/geometry_16domains.yaml \
-    --checkpoint output/torsion_16domains/torsion_16domains_eq1.cuf.npz \
+    --checkpoint output/torsion/torsion_eq1.cuf.npz \
     --transverse-x 0.05 --transverse-grid 120 \
-    --output-dir output/torsion_16domains/fig13a
+    --output-dir output/torsion/fig13a
 
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --csf-yaml models/geometry_16domains.yaml \
-    --checkpoint output/torsion_16domains/torsion_16domains_eq1.cuf.npz \
+    --checkpoint output/torsion/torsion_eq1.cuf.npz \
     --transverse-x 0.08 --transverse-grid 120 \
-    --output-dir output/torsion_16domains/fig13b
+    --output-dir output/torsion/fig13b
 ```
 
 The tool produces maps of all available field components. Only the shear stress component `tau_xy_transverse.png` is selected for the correspondence with Figure 13.
 
-- [Figure 13a numerical samples](../output/torsion_16domains/fig13a/torsion_16domains_eq1/transverse_x_0p05/figure_csv/tau_xy_transverse.csv)
-- [Figure 13b numerical samples](../output/torsion_16domains/fig13b/torsion_16domains_eq1/transverse_x_0p08/figure_csv/tau_xy_transverse.csv)
+- Figure 13a numerical samples: `output/torsion/fig13a/torsion_eq1/transverse_x_0p05/figure_csv/tau_xy_transverse.csv`
+- Figure 13b numerical samples: `output/torsion/fig13b/torsion_eq1/transverse_x_0p08/figure_csv/tau_xy_transverse.csv`
 
-### Step 5 — Numerical validation
+### Step 5 - Numerical validation
 
 ```bash
-python3 validate_murin2025_torsion.py
+python3 tools/validate_murin2025_torsion.py
 ```
 
-[Validation script](../validate_murin2025_torsion.py) generates [validation.csv](../output/torsion_16domains/validation.csv), containing 72 numerical results for the baseline. This step uses the existing sampled data, without another solution. An alternative output location is supported through `--root`.
+[Validation script](../tools/validate_murin2025_torsion.py) generates validation.csv: `output/torsion/validation.csv`, containing 72 numerical results for the baseline. This step uses the existing sampled data, without another solution. An alternative output location is supported through `--root`.
 
 All five workflow stages were executed successfully on the baseline, and the resulting validation was consistent with the separate manual workflow.
 
@@ -194,7 +211,7 @@ All five workflow stages were executed successfully on the baseline, and the res
 
 ### Twist angle
 
-Let $\varphi_x(x)$ denote the twist about the longitudinal axis and $I_T(x)$ the Saint-Venant torsion constant. The paper's equation (18) and square-section coefficient (pp. 5, 9–11) give
+Let $\varphi_x(x)$ denote the twist about the longitudinal axis and $I_T(x)$ the Saint-Venant torsion constant. The paper's equation (18) and square-section coefficient (pp. 5, 9-11) give
 
 $$
 I_T(x)=0.140\,a(x)^4,\qquad
@@ -233,18 +250,18 @@ For any nonzero published reference $r$ and computed value $v$, the signed relat
 
 ## 6. Baseline results
 
-### Table 2 — terminal torsional rotation
+### Table 2 - terminal torsional rotation
 
 | Model / extraction | Twist [rad] | Error vs Murín | Error vs ANSYS |
 |---|---:|---:|---:|
-| Murín, Table 2 | 0.005910 | — | — |
-| ANSYS Solid 185, Table 2 | 0.005830 | — | — |
+| Murín, Table 2 | 0.005910 | - | - |
+| ANSYS Solid 185, Table 2 | 0.005830 | - | - |
 | CSF-CUF, corner mean | 0.006002506 | +1.565% | +2.959% |
 | CSF-CUF, side-midpoint mean | 0.005811085 | −1.674% | −0.324% |
 
-### Figure 8c — longitudinal twist (article p. 10)
+### Figure 8c - longitudinal twist (article p. 10)
 
-![Figure 8c reproduction: longitudinal twist](../output/torsion_16domains/fig8c/fig8c_rotation.png)
+![Figure 8c reproduction: longitudinal twist](../img/torsion/fig8c_rotation.png)
 
 | Position [mm] | Reconstructed Murín [rad] | Corner mean [rad] | Side-midpoint mean [rad] |
 |---:|---:|---:|---:|
@@ -254,28 +271,28 @@ For any nonzero published reference $r$ and computed value $v$, the signed relat
 
 The relative curve errors over all 201 stations are 0.748% for corners and 0.679% for side midpoints. The maximum difference between the two computed twist measures is 0.000191421 rad, at the end. The ANSYS value is plotted as a terminal marker only; no external longitudinal curve is reconstructed from unavailable raw data.
 
-### Figure 12 — longitudinal shear stress (article p. 13)
+### Figure 12 - longitudinal shear stress (article p. 13)
 
-![Figure 12 reproduction: longitudinal shear stress](../output/torsion_16domains/fig12/fig12_shear.png)
+![Figure 12 reproduction: longitudinal shear stress](../img/torsion/fig12_shear.png)
 
 | Position [mm] | Murín [MPa] | ANSYS [MPa] | Computed mean magnitude [MPa] | Error vs Murín | Error vs ANSYS |
 |---:|---:|---:|---:|---:|---:|
-| 0 | 4.81 | — | 4.263241 | −11.367% | — |
+| 0 | 4.81 | - | 4.263241 | −11.367% | - |
 | 50 | 11.40 | 11.30 | 11.741711 | +2.997% | +3.909% |
 | 80 | 22.27 | 22.30 | 22.994098 | +3.251% | +3.113% |
-| 100 | 38.48 | — | 34.698523 | −9.827% | — |
+| 100 | 38.48 | - | 34.698523 | −9.827% | - |
 
 The relative error in the curve is 3.722% over the complete member and 2.687% over the interior interval from 5 to 95 mm. The maximum sampled side-midpoint magnitude is 39.683846 MPa at 99 mm. The maximum difference between the coincident domain-side samples at the four midpoints is $1.31\times10^{-7}$ MPa. This check is restricted to the sampled lines, not every interface.
 
 Discrepancies near the ends can reflect local clamp and loading effects, differences from the uniform torsion beam theory, and numerical approximation. Their individual contributions have not been isolated.
 
-### Figure 13a — shear stress map at 50 mm (article p. 14)
+### Figure 13a - shear stress map at 50 mm (article p. 14)
 
-![Figure 13a reproduction: shear stress at 50 mm](../output/torsion_16domains/fig13a/torsion_16domains_eq1/transverse_x_0p05/tau_xy_transverse.png)
+![Figure 13a reproduction: shear stress at 50 mm](../img/torsion/fig13a_tau_xy.png)
 
-### Figure 13b — shear stress map at 80 mm (article p. 14)
+### Figure 13b - shear stress map at 80 mm (article p. 14)
 
-![Figure 13b reproduction: shear stress at 80 mm](../output/torsion_16domains/fig13b/torsion_16domains_eq1/transverse_x_0p08/tau_xy_transverse.png)
+![Figure 13b reproduction: shear stress at 80 mm](../img/torsion/fig13b_tau_xy.png)
 
 | Quantity | Figure 13a | Figure 13b |
 |---|---:|---:|
