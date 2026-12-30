@@ -2,9 +2,54 @@
 
 ## Reference benchmark
 
-This benchmark reproduces Case 1 of Murín et al. (2025):
+This benchmark reproduces Case 1 of Murín et al. (2025),
+*Elastostatic analysis of tapered FGM beams with spatially
+varying material properties*.
+
+The objective is to investigate the elastostatic response of
+a tapered square-section cantilever beam whose geometry and
+elastic material properties vary continuously along its
+longitudinal axis.
+
+Four independent loading conditions are considered:
+
+- Axial tension.
+- Uniaxial bending.
+- Biaxial bending.
+- Uniform torsion.
+
+For each loading condition, the benchmark evaluates the
+corresponding displacement fields and stress distributions
+and compares them with the analytical and numerical
+reference results reported in the original publication.
+
+The reference study uses a specialised tapered beam finite
+element and verifies its results against three-dimensional
+solid finite element analyses. This benchmark provides an
+independent computational reproduction using the
+Continuous Section Field (CSF) and the Carrera Unified
+Formulation (CUF).
+
+A further objective is to investigate how the transverse
+representation of the cross-section affects the numerical
+solution, while keeping the underlying physical geometry
+and material distribution unchanged.
+
+In particular, the same square-section beam is represented
+using one polygonal domain and sixteen connected polygonal
+domains. This allows different transverse kinematic
+approximations to be investigated without changing the
+physical problem.
+
+The benchmark therefore addresses two related aspects:
+the reproduction of published structural results and the
+separation between the continuous physical model and its
+numerical approximation.
+
 
 [Elastostatic analysis of tapered FGM beams with spatially varying material properties](https://doi.org/10.1016/j.jcomc.2025.100592), *Composites Part C: Open Access*, 17, 100592.
+
+
 
 ## Physical model
 
