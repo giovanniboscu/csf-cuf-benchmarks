@@ -1,17 +1,5 @@
 # Square-section beam with variable geometry and material
 
-<p align="center">
-  <img src="img/CantileverBeamBoundaryConditions.png"
-       alt="Cantilever beam with a concentrated tip load"
-       width="800">
-</p>
-
-<p align="center">
-  <em>Schematic representation of the cantilever beam,
-  with clamped boundary conditions at the left end and a
-  concentrated transverse load at the free end.</em>
-</p>
-
 ## Reference benchmark
 
 This benchmark reproduces Case 1 of Murín et al. (2025):
@@ -20,10 +8,105 @@ This benchmark reproduces Case 1 of Murín et al. (2025):
 
 ## Physical model
 
-The benchmark considers a tapered square-section cantilever beam with longitudinally varying elastic material properties.
+The benchmark considers the tapered square-section cantilever beam
+described in Case 1 of Murín et al. (2025).
 
-The physical model is defined using the Continuous Section Field (CSF), while the structural response is computed using the Carrera Unified Formulation (CUF).
+The beam has a length of 100 mm and a square cross-section whose
+side length decreases linearly from 10 mm at the clamped end to
+5 mm at the free end. The cross-sectional centroid remains on the
+longitudinal axis.
 
+<p align="center">
+  <img src="img/CantileverBeamBoundaryConditions.png"
+       alt="Cantilever beam boundary conditions"
+       width="800">
+</p>
+
+<p align="center">
+  <em>Schematic representation of the cantilever beam with
+  clamped boundary conditions and a concentrated transverse
+  load at the free end.</em>
+</p>
+
+### Material properties
+
+The beam consists of a functionally graded material (FGM),
+with elastic properties varying continuously along the
+longitudinal axis from tungsten at the clamped end to
+aluminium at the free end.
+
+The material is locally isotropic but longitudinally
+non-homogeneous. At each longitudinal position, the material
+properties are uniform over the entire cross-section.
+
+The following material properties are adopted from
+Murín et al. (2025):
+
+| Material property | Tungsten (clamped end) | Aluminium (free end) |
+|---|---:|---:|
+| Young's modulus | 480 GPa | 69 GPa |
+| Shear modulus | 200 GPa | 26 GPa |
+| Poisson's ratio | 0.20 | 0.33 |
+
+### Continuous geometry and material laws
+
+Following the reference formulation, Young's modulus and shear
+modulus vary independently and linearly along the beam.
+
+Let x denote the longitudinal coordinate in metres, measured
+from the clamped end, with 0 ≤ x ≤ 0.1.
+
+The square cross-sectional side length a(x), expressed in
+metres, is defined as:
+
+**a(x) = 0.01 − 0.05x**
+
+Young's modulus E(x) and shear modulus G(x), both expressed
+in pascals, are defined as:
+
+**E(x) = 4.8 × 10¹¹ − 4.11 × 10¹² x**
+
+**G(x) = 2.0 × 10¹¹ − 1.74 × 10¹² x**
+
+The local Poisson's ratio ν(x) follows from the isotropic
+elastic constitutive relationship:
+
+**ν(x) = E(x) / [2G(x)] − 1**
+
+The Poisson's ratio obtained at the aluminium end is
+approximately 0.326923, consistent with the rounded value
+of 0.33 reported in the reference material properties.
+
+### Physical model representation
+
+The physical model is defined using the Continuous Section
+Field (CSF), which provides a continuous representation
+of the geometry and material properties along the beam.
+
+The structural response is computed using the Carrera Unified
+Formulation (CUF), independently of the physical model
+definition.
+
+The geometry and material laws remain independent of the
+transverse kinematic expansion and the longitudinal
+discretization adopted for the structural analysis.
+
+### Geometry and transverse discretization
+
+The same physical beam is represented using different
+polygonal subdivisions of its cross-section.
+
+These subdivisions do not alter the physical geometry
+or the continuous material distribution.
+
+| One polygon | Sixteen polygons |
+|---|---|
+| ![One-polygon model](img/geometry_1domain.webp) | ![Sixteen-polygon model](img/geometry_16domains.webp) |
+
+*The weight represents the local value of Young's modulus.
+The colour gradient from red to blue illustrates its continuous
+longitudinal variation, from tungsten at the clamped end
+to aluminium at the free end.*
 ### Geometry and transverse discretization
 
 The same physical beam is represented using different polygonal subdivisions of its cross-section.
