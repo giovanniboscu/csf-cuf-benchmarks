@@ -1,5 +1,17 @@
 # Square-section beam with variable geometry and material
 
+<p align="center">
+  <img src="img/CantileverBeamBoundaryConditions.png"
+       alt="Cantilever beam with a concentrated tip load"
+       width="800">
+</p>
+
+<p align="center">
+  <em>Figure. Schematic representation of the cantilever beam,
+  with clamped boundary conditions at the left end and a
+  concentrated transverse load at the free end.</em>
+</p>
+
 ## Reference benchmark
 
 This benchmark reproduces Case 1 of Murín et al. (2025):
