@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Murín (2025), Case 1, uniaxial bending: reproducible numerical validation.
 
-Run from murin_reproduction after generating figures 8b, 10a, 11a and
+Run from the benchmark directory after generating figures 8b, 10a, 11a and
 the boundary perimeter exports at x=0 and x=0.05 m.
 No curve digitization, no new solve, no interpolated stress recovery.
 """

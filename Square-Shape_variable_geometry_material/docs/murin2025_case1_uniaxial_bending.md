@@ -100,7 +100,7 @@ The physical model and the numerical approximation are specified independently. 
 
 ## 4. Reproduction commands
 
-Run the following commands from the root of `murin_reproduction`, with the project Python environment activated. The postprocessor `plot_strain_stress_boundary_v10.py` must support the fixed-coordinate longitudinal line workflow introduced in version 14.9.0. No external solid-element analysis is required.
+Run the following commands from the root of the benchmark directory, with the project Python environment activated. The postprocessor `plot_strain_stress_boundary_v10.py` must support the fixed-coordinate longitudinal line workflow. No external solid-element analysis is required.
 
 For a complete execution of all steps, run `bash run_axial.sh`. Alternatively, execute the individual commands below. Keep the case name `axial` and the output directory `output/axial` unchanged when modifying the discretization. The suffix `_eq1` denotes the first equilibration result, not a discretization.
 

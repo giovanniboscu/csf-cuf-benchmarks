@@ -1,19 +1,67 @@
-# Murín et al. (2025) - Case 1: clean reproduction workspace
+# Square-section beam with variable geometry and material
 
-Reference: [Elastostatic analysis of tapered FGM beams with spatially varying material properties](https://doi.org/10.1016/j.jcomc.2025.100592), *Composites Part C: Open Access* 17 (2025), 100592.
+## Reference benchmark
 
-This directory is intentionally free of generated results. It contains the physical models, problem adapters, numerical cases, and post-processing scripts used for the four Case 1 loads. It requires the already installed Continuous Section Field / Carrera Unified Formulation (CSF-CUF) software in an activated Python environment. In particular, the installed boundary visualizer must support the fixed longitudinal line options (`--longitudinal-line`, `--line-y`, `--line-z`), as in the previously used version 14.9.0. No solver source is replaced by this package.
+This benchmark reproduces Case 1 of Murín et al. (2025):
 
-## Order of verification
+[Elastostatic analysis of tapered FGM beams with spatially varying material properties](https://doi.org/10.1016/j.jcomc.2025.100592), *Composites Part C: Open Access*, 17, 100592.
 
-1. Inspect the inputs and environment.
-2. Execute [MANUAL_STEPS.md](MANUAL_STEPS.md) sequentially, checking the output of each command.
-3. After successful manual verification, test the individual automatic scripts.
-4. Test `bash run_all.sh` from a second clean extraction of this archive.
-5. Produce the final reproducibility documentation only after verification.
+## Physical model
 
-All benchmark-specific Python scripts are under `tools/`. Load and constraint adapters are provided directly by the CSF-CUF library and referenced in the problem configuration files.
+The benchmark considers a tapered square-section cantilever beam with longitudinally varying elastic material properties.
 
-The baseline outputs are `output/axial`, `output/bending`, `output/biaxial_bending`, and `output/torsion`. The latter uses sixteen transverse domains but has a stable name independent of the numerical discretization. The earlier torsion models with one and four domains are available as optional separate refinement cases. Each baseline uses one longitudinal finite element of polynomial order 20. Geometry, material laws, load resultants, quadrature and clamp are unchanged.
+Four loading conditions are investigated:
 
-The shell workflow assumes the specified stable case names and output locations for axial and bending cases. Changing numerical order or longitudinal element count does not require changing the paths. The torsion runner additionally resolves its case, output and geometry paths from the configuration. The torsion post-processing requires the physical corner and side-midpoint sample locations, which are available in the four- and sixteen-domain models.
+- Axial tension
+- Uniaxial bending
+- Biaxial bending
+- Torsion
+
+The physical model is defined using the Continuous Section Field (CSF), while the structural response is computed using the Carrera Unified Formulation (CUF).
+
+## Numerical models
+
+The baseline models use one longitudinal finite element of polynomial order 20 and nine-node transverse Lagrange expansions.
+
+Axial tension and bending use one transverse domain. The baseline torsion model uses sixteen transverse domains. Additional torsion configurations with one and four domains are provided for refinement studies.
+
+## Reproducibility
+
+The benchmark requires the Continuous Section Field / Carrera Unified Formulation (CSF-CUF) software installed in an active Python environment.
+
+For step-by-step reproduction, follow [MANUAL_STEPS.md](MANUAL_STEPS.md).
+
+To execute the complete benchmark:
+
+    bash run_all.sh
+
+Individual loading conditions can also be executed separately:
+
+    bash run_axial.sh
+    bash run_bending.sh
+    bash run_biaxial_bending.sh
+    bash run_torsion.sh
+
+All numerical results are generated under output/.
+
+## Repository structure
+
+| Directory | Contents |
+|---|---|
+| models/ | Physical geometry and material definitions |
+| problems/ | Loads and boundary conditions |
+| cases/ | Numerical approximation and solver configurations |
+| tools/ | Benchmark-specific post-processing and validation scripts |
+| docs/ | Detailed numerical comparisons |
+| img/ | Benchmark figures |
+
+Load and constraint adapters are provided directly by the CSF-CUF library.
+
+## Numerical validation
+
+- [Axial tension](docs/murin2025_case1_axial_tension.md)
+- [Uniaxial bending](docs/murin2025_case1_uniaxial_bending.md)
+- [Biaxial bending](docs/murin2025_case1_biaxial_bending.md)
+- [Torsion](docs/murin2025_case1_torsion.md)
+
+The manual and automated workflows have been verified to produce identical numerical response reports and validation tables.

@@ -81,7 +81,7 @@ The physical model and the numerical approximation are specified independently. 
 
 ## 4. Reproduction commands
 
-Run from the root of `murin_reproduction` with the project Python environment activated. To run all steps:
+Run from the root of the benchmark directory with the project Python environment activated. To run all steps:
 
 ```bash
 bash run_biaxial_bending.sh

@@ -3,7 +3,7 @@
 
 Use the existing solved field, CSF geometry/material providers and polygon
 Gauss integration. The independent beam reference is evaluated separately.
-Run from the root of murin_reproduction; no structural re-solve.
+Run from the root of the benchmark directory; no structural re-solve.
 """
 import argparse
 import csv

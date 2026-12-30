@@ -85,7 +85,7 @@ The physical model and the numerical approximation are specified independently. 
 
 ## 4. Reproduction commands
 
-Run from the root of `murin_reproduction` with the project Python environment activated. The fixed-coordinate longitudinal-line postprocessor workflow must be available. All postprocessing uses the same solved field with no further structural solve.
+Run from the root of the benchmark directory with the project Python environment activated. The fixed-coordinate longitudinal-line postprocessor workflow must be available. All postprocessing uses the same solved field with no further structural solve.
 
 For a complete execution of all steps, run `bash run_axial.sh`. Alternatively, execute the individual commands below. Keep the case name `axial` and the output directory `output/axial` unchanged when modifying the discretization. The suffix `_eq1` denotes the first equilibration result, not a discretization.
 

@@ -100,7 +100,7 @@ In the complete baseline reproduction, the solver reported relative stiffness sy
 
 ## 4. Reproduction commands
 
-Run from the root of `murin_reproduction` using the activated Python environment.
+Run from the root of the benchmark directory using the activated Python environment.
 
 ### Complete workflow
 
