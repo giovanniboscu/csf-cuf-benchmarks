@@ -1,0 +1,51 @@
+# geometry.yaml
+#
+# Murin et al. (2025) - Case 1
+# Tapered square beam with longitudinally varying material.
+#
+# Geometry:
+#   Length: 0.100 m
+#   Initial square side: 0.010 m
+#   Final square side: 0.005 m
+#   Linear geometric variation.
+#
+# Material:
+#   Tungsten at z = 0.0 m
+#   Aluminium at z = 0.1 m
+#   Young's modulus: 480 -> 69 GPa
+#   Shear modulus: 200 -> 26 GPa
+#   Independent linear material laws.
+#
+# Units: metre, newton, pascal.
+
+CSF:
+  sections:
+    S0:
+      z: 0.0
+      polygons:
+        startsection:
+          weight: 1.0
+          vertices:
+            - [-0.005, -0.005]
+            - [ 0.005, -0.005]
+            - [ 0.005,  0.005]
+            - [-0.005,  0.005]
+
+    S1:
+      z: 0.1
+      polygons:
+        endsection:
+          weight: 1.0
+          vertices:
+            - [-0.0025, -0.0025]
+            - [ 0.0025, -0.0025]
+            - [ 0.0025,  0.0025]
+            - [-0.0025,  0.0025]
+
+  # Young's modulus longitudinal variation
+  weight_laws:
+    - 'startsection,endsection: 4.8e11 - 4.11e12*z'
+
+  # Shear modulus longitudinal variation
+  shear_weight_laws:
+    - 'startsection,endsection: 2.0e11 - 1.74e12*z'

@@ -1,0 +1,237 @@
+# Murín et al. (2025) — Case 1: biaxial bending
+
+## 1. Reference and scope
+
+Justín Murín, Stephan Kugler, Juraj Paulech, Juraj Hrabovský, Vladimír Kutiš, Herbert Mang and Mehdi Aminbaghai, “Elastostatic analysis of tapered FGM beams with spatially varying material properties”, *Composites Part C: Open Access*, 17 (2025), 100592. [Article](https://doi.org/10.1016/j.jcomc.2025.100592).
+
+The Continuous Section Field (CSF) describes the physical member, and the Carrera Unified Formulation (CUF) approximates its three-dimensional displacement field. The article uses FGM to denote functionally graded material. The physical geometry, longitudinal material variation and clamp are the same as in the [uniaxial bending benchmark](murin2025_case1_uniaxial_bending.md).
+
+| Published result | Page | Reproduced quantity |
+|---|---:|---|
+| Table 2, bending column | 10 | Both transverse tip displacement components, using symmetry and linear superposition |
+| Figure 10b | 11 | Longitudinal normal stress at the section corners |
+| Figure 11b | 12 | Midspan normal stress map |
+| Numerical values in the text | 13 | Corner stresses and external solid-element stress extrema |
+
+Figure 8b is already reproduced in the uniaxial benchmark. The current biaxial displacement components are checked against the individual-load terminal values of Table 2; no additional published biaxial deflection curve is claimed. Published curves are not digitized.
+
+## 2. Physical model
+
+All calculations use metres (m), newtons (N) and pascals (Pa). Tables also use millimetres (mm), gigapascals (GPa, one billion pascals) and megapascals (MPa, one million pascals). Let $x$ denote distance along the beam and $y,z$ the transverse solver coordinates. The length is $L=0.1\,\mathrm{m}$.
+
+### Geometry and material
+
+The square side $a(x)$, cross-sectional area $A(x)$ and second moments of area $I_y(x), I_z(x)$ are
+
+$$
+a(x)=0.01-0.05x,
+\qquad A(x)=a(x)^2,
+\qquad I_y(x)=I_z(x)=\frac{a(x)^4}{12}.
+$$
+
+Let $E(x)$ and $G(x)$ denote Young's modulus and the shear modulus, respectively. Their independently prescribed longitudinal laws are
+
+$$
+E(x)=4.8\times10^{11}-4.11\times10^{12}x\quad[\mathrm{Pa}],
+$$
+
+$$
+G(x)=2.0\times10^{11}-1.74\times10^{12}x\quad[\mathrm{Pa}].
+$$
+
+| Position | Square side [mm] | Young's modulus [GPa] | Shear modulus [GPa] |
+|---|---:|---:|---:|
+| Clamped end, x = 0 | 10.0 | 480 | 200 |
+| Midpoint, x = 0.05 m | 7.5 | 274.5 | 113 |
+| Free end, x = 0.1 m | 5.0 | 69 | 26 |
+
+The material is isotropic at each station. The independently prescribed moduli determine the local Poisson ratio by $\nu(x)=E(x)/(2G(x))-1$; it is not prescribed as a constant.
+
+The physical model is specified in [models/geometry.yaml](../models/geometry.yaml).
+
+### Load, clamp and coordinate conventions
+
+The entire initial section is clamped. A concentrated force at the free-end centroid has solver components (0, 100, 100) N; the force location is (0.1, 0, 0) m. There is no applied axial force or torsional moment. The geometry uses coordinates (X, Y, Z), with Z longitudinal; the solver uses (x, y, z) = (Z, X, Y). With these load signs, the corner with both solver transverse coordinates positive is compressed. The opposite corner is in tension. This is equivalent to the paper's orientation by symmetry of the square section and the simultaneous load directions.
+
+The [problem definition](../problems/biaxial_bending.yaml) uses the existing [physical point load](../adapters/loads/physical_point_load.py) and [physical start-section clamp](../adapters/constraints/physical_start_section_clamp.py) adapters. The article's external ANSYS Solid 185 model distributes the end loads over the terminal nodes; the point-load model has the same resultants but a different local load distribution.
+
+## 3. Numerical approximation
+
+The numerical case file is [cases/biaxial_bending.yaml](../cases/biaxial_bending.yaml).
+
+The following table documents the baseline discretization used for the numerical results in this document. The case YAML may be changed without changing the physical model or any of the paths below. The validation script recalculates the comparison table for each new solution; the numerical tables in this document remain a record of the baseline run.
+
+| Parameter | Value |
+|---|---|
+| Cross-sectional expansion | Nine-node Lagrange (L9), order 2 |
+| Cross-sectional domains | 1 |
+| Geometry mapping | Isoparametric, continuously varying section |
+| Longitudinal approximation | Lagrange finite element |
+| Longitudinal elements | 1 |
+| Longitudinal polynomial order | 20 |
+| Longitudinal Gauss quadrature order | 23 |
+| Section Gauss quadrature order | 12 |
+| Longitudinal material polynomial degree | 1 |
+| Mixed Interpolation of Tensorial Components (MITC) correction | Disabled |
+| Equilibration iterations | 1 |
+| Displacement degrees of freedom before constraints | 567 |
+| Clamp constraints | 27 |
+
+The physical model and the numerical approximation are specified independently. The 567 displacement degrees of freedom correspond to 21 longitudinal interpolation nodes, nine transverse expansion functions and three displacement components.
+
+## 4. Reproduction commands
+
+Run from the root of `murin_reproduction` with the project Python environment activated. To run all steps:
+
+```bash
+bash run_biaxial_bending.sh
+```
+
+The following commands give the individual steps. Keep the case name `biaxial_bending` and the output directory `output/biaxial_bending` unchanged when modifying the discretization. The suffix `_eq1` identifies the first equilibration result.
+
+### Step 1 — Solve
+
+```bash
+csf-cuf cases/biaxial_bending.yaml
+```
+
+- [Station displacement report](../output/biaxial_bending/response_eq1.txt)
+- [Solved displacement-field checkpoint](../output/biaxial_bending/biaxial_bending_eq1.cuf.npz)
+
+All subsequent steps evaluate the same checkpoint.
+
+### Step 2 — Figure 10b: longitudinal normal stress
+
+```bash
+python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
+    --csf-yaml models/geometry.yaml \
+    --checkpoint output/biaxial_bending/biaxial_bending_eq1.cuf.npz \
+    --points 201 --vertices all \
+    --output-dir output/biaxial_bending/fig10b
+```
+
+![Figure 10b: longitudinal normal stresses at the four moving section corners](../output/biaxial_bending/fig10b/biaxial_bending_eq1/sigma_xx_along_boundary.png)
+
+Data: [sigma_xx_along_boundary.csv](../output/biaxial_bending/fig10b/biaxial_bending_eq1/figure_csv/sigma_xx_along_boundary.csv). The corner traces use physical moving coordinates; the postprocessor abscissa is normalized by the beam length.
+
+### Step 3 — Figure 11b: normal stress map at midspan
+
+```bash
+python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
+    --csf-yaml models/geometry.yaml \
+    --checkpoint output/biaxial_bending/biaxial_bending_eq1.cuf.npz \
+    --transverse-x 0.05 --transverse-grid 120 \
+    --output-dir output/biaxial_bending/fig11b
+```
+
+![Figure 11b: biaxial normal stress map on the middle section](../output/biaxial_bending/fig11b/biaxial_bending_eq1/transverse_x_0p05/sigma_xx_transverse.png)
+
+Data: [sigma_xx_transverse.csv](../output/biaxial_bending/fig11b/biaxial_bending_eq1/transverse_x_0p05/figure_csv/sigma_xx_transverse.csv). The 120 × 120 grid contains 14,400 interior cell samples. The neutral axis is the transverse diagonal with opposing coordinates.
+
+### Step 4 — Perimeter samples
+
+```bash
+for x in 0.0 0.05; do
+    python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
+        --csf-yaml models/geometry.yaml \
+        --checkpoint output/biaxial_bending/biaxial_bending_eq1.cuf.npz \
+        --transverse-x "$x" --transverse-perimeter-only \
+        --transverse-perimeter-points 201 --no-plots --no-figure-csv \
+        --output-dir output/biaxial_bending/perimeters || break
+done
+```
+
+- [Clamped-section perimeter](../output/biaxial_bending/perimeters/biaxial_bending_eq1/transverse_x_0/perimeter/boundary/sampled_perimeter_fields.csv)
+- [Midspan perimeter](../output/biaxial_bending/perimeters/biaxial_bending_eq1/transverse_x_0p05/perimeter/boundary/sampled_perimeter_fields.csv)
+
+### Step 5 — Numerical validation
+
+```bash
+python3 validate_murin2025_biaxial_bending.py
+```
+
+The [validation script](../validate_murin2025_biaxial_bending.py) reads the station report and comma-separated values (CSV) data from the above steps and generates [validation.csv](../output/biaxial_bending/validation.csv). Neither the stress recovery nor comparisons require solving again.
+
+## 5. Analytical reference
+
+Let $F=100$ N denote each transverse force, $L=0.1$ m the beam length, and $\sigma_{xx}$ the longitudinal normal stress. With positive solver y and z on the compressive sides, the two bending contributions add linearly. The exact analytical square-section reference is
+
+$$
+\sigma_{xx}^{\mathrm{ref}}(x,y,z)
+=-\frac{F(L-x)y}{I_z(x)}-\frac{F(L-x)z}{I_y(x)}
+=-\frac{12F(L-x)(y+z)}{a(x)^4}.
+$$
+
+The compressive corner has $y=z=a(x)/2$; the tensile corner has both coordinates equal to $-a(x)/2$. The remaining two corners lie on the neutral diagonal $y+z=0$. The reference corner stress magnitude is $12F(L-x)/a(x)^3$. Its value is 120 MPa at the clamp, 142.222222 MPa at midspan, and zero at the free tip. The paper rounds the midspan value to 142.2 MPa.
+
+For computed samples $q_i$ and analytical reference samples $r_i$ at the same physical coordinates, with sample index $i$ and total sample count $n$, the relative discrete Euclidean norm error (L2) is
+
+$$
+e_{L2}=100\sqrt{\frac{\sum_{i=1}^{n}(q_i-r_i)^2}{\sum_{i=1}^{n}r_i^2}}\quad[\%].
+$$
+
+For nonzero reference extrema, the signed relative magnitude difference is $100(|q|/|r|-1)$, where $q$ is the computed value and $r$ the reference. These are sampled comparisons, not continuous volume-integral errors.
+
+## 6. Baseline numerical results
+
+### Table 2 — individual transverse displacement components
+
+| Reference | Published [mm] | Computed along y [mm] | Difference | Computed along z [mm] | Difference |
+|---|---:|---:|---:|---:|---:|
+| Murín et al. | 0.2743 | 0.2744768849 | +0.064486% | 0.2744810976 | +0.066022% |
+| ANSYS Solid 185 | 0.2740 | 0.2744768849 | +0.174046% | 0.2744810976 | +0.175583% |
+
+The relative difference between transverse components is 0.0015348%; centroidal axial tip displacement is approximately 1.07 × 10⁻¹⁰ mm. The small departure from exact symmetry is retained.
+
+### Figure 10b — corner traces
+
+| Quantity | Paper or analytical reference | Tensile corner | Compressive corner |
+|---|---:|---:|---:|
+| Clamp stress [MPa] | ±120 | +114.0351103 | −114.0350904 |
+| Midspan stress [MPa] | ±142.2 | +141.8874259 | −141.8874248 |
+| Extreme sampled stress [MPa] | ±142.2 | +141.8904900 | −141.8904879 |
+| Extreme stress location [m] | 0.05 | 0.0495 | 0.0495 |
+| Free-tip stress [MPa] | 0 (analytical) | −2.673480646 | +2.673489708 |
+| Relative discrete L2 error [%] | — | 0.701383984 | 0.701384663 |
+| Maximum absolute error [MPa] | — | 5.964890 | 5.964910 |
+
+The tensile reference follows the symmetry of the analytical compressive corner described in the text. The clamp compressive magnitude differs by −4.970758% and the midspan compressive magnitude by −0.219814% from the published beam values. The maximum absolute stresses at the two neutral corners are 0.00217549 and 0.00217275 MPa, respectively. End effects and finite approximation errors are retained rather than removed.
+
+### Figure 11b — same-point interior-grid comparison
+
+| Quantity | Exact analytical reference | Computed |
+|---|---:|---:|
+| Minimum interior stress [MPa] | −141.037037 | −140.713331 |
+| Maximum interior stress [MPa] | +141.037037 | +140.713332 |
+| Relative discrete L2 error [%] | — | 0.105719652 |
+| Maximum absolute error [MPa] | — | 0.323706110 |
+| Maximum central antisymmetry residual [MPa] | 0 | 0.000010388 |
+| Maximum y-z interchange residual [MPa] | 0 | 0.001527383 |
+| Mean interior stress [MPa] | 0 | 0.000002101 |
+
+Central antisymmetry is checked by adding the stress at opposite points (y,z) and (−y,−z). Interchange symmetry is checked by subtracting stresses at (y,z) and (z,y). Both checks use the actual sample coordinates.
+
+The interior-grid extrema differ by approximately +0.0095% in magnitude from the published ANSYS extrema of ±140.7 MPa. This is an extrema comparison across different samplings, not an external same-point field error.
+
+### Perimeter stresses
+
+| Station | Comparison | Reference [MPa] | Computed minimum [MPa] | Computed maximum [MPa] |
+|---|---|---:|---:|---:|
+| Clamp | Murín beam (symmetry for tension) | ±120 | −114.0350904 | +114.0351103 |
+| Midspan | ANSYS Solid 185 | ±140.7 | −141.8874248 | +141.8874259 |
+| Midspan | Exact beam at sampled perimeter extrema | ±142.222222 | −141.8874248 | +141.8874259 |
+
+For the midspan perimeter, the magnitude difference from the external solid-element extrema is +0.84394%; the difference from the exact beam extrema is −0.23540%.
+
+| Sampled perimeter | Relative discrete L2 error against beam theory | Maximum absolute error |
+|---|---:|---:|
+| Clamp | 3.185249687% | 5.964909569 MPa |
+| Midspan | 0.150893437% | 0.334797462 MPa |
+
+The interior-grid extrema and physical perimeter extrema must not be interchanged. The external model's sampling locations are not available; the same-point field comparisons use the analytical expression only.
+
+## 7. Summary
+
+Both published biaxial stress figures have been generated from the same solved field. The numerical validation was executed successfully on the benchmark outputs. The two tip displacement components differ from the authors' Table 2 value by approximately 0.065%. The same-point middle-section stress comparison has a relative discrete error of 0.10572%; the perimeter extrema differ from the external solid-element values by 0.84394%.
+
+All output paths depend on the physical loading configuration rather than the numerical discretization. The tabulated baseline values document the reproduced run, while subsequent runs regenerate the validation data. No external solid analysis, digitization or modification of the published physical model is required.

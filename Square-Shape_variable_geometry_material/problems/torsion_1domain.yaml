@@ -1,0 +1,11 @@
+model:
+  csf_yaml: ../models/geometry.yaml
+problem:
+  type: composite
+  load:
+    adapter: csf.cuf.adapters.problem.loads.physical_end_section_torque
+    moment_x: 1.0
+    gauss_order: 12
+  constraint:
+    adapter: csf.cuf.adapters.problem.constraints.physical_start_section_clamp
+    location: start

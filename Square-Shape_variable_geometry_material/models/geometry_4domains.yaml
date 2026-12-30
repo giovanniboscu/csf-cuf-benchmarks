@@ -1,0 +1,78 @@
+# Murin et al. (2025), Case 1.
+# Same physical beam as geometry.yaml, partitioned into four quadrilaterals.
+# Units: metre, newton, pascal. CSF longitudinal coordinate: z.
+# The same material laws apply to every polygon.
+CSF:
+  sections:
+    S0:
+      z: 0.0
+      polygons:
+        start_q1:
+          weight: 1.0
+          vertices:
+            - [-0.005, -0.005]
+            - [ 0.0,   -0.005]
+            - [ 0.0,    0.0]
+            - [-0.005,  0.0]
+        start_q2:
+          weight: 1.0
+          vertices:
+            - [ 0.0,   -0.005]
+            - [ 0.005, -0.005]
+            - [ 0.005,  0.0]
+            - [ 0.0,    0.0]
+        start_q3:
+          weight: 1.0
+          vertices:
+            - [ 0.0,    0.0]
+            - [ 0.005,  0.0]
+            - [ 0.005,  0.005]
+            - [ 0.0,    0.005]
+        start_q4:
+          weight: 1.0
+          vertices:
+            - [-0.005,  0.0]
+            - [ 0.0,    0.0]
+            - [ 0.0,    0.005]
+            - [-0.005,  0.005]
+    S1:
+      z: 0.1
+      polygons:
+        end_q1:
+          weight: 1.0
+          vertices:
+            - [-0.0025, -0.0025]
+            - [ 0.0,    -0.0025]
+            - [ 0.0,     0.0]
+            - [-0.0025,  0.0]
+        end_q2:
+          weight: 1.0
+          vertices:
+            - [ 0.0,    -0.0025]
+            - [ 0.0025, -0.0025]
+            - [ 0.0025,  0.0]
+            - [ 0.0,     0.0]
+        end_q3:
+          weight: 1.0
+          vertices:
+            - [ 0.0,     0.0]
+            - [ 0.0025,  0.0]
+            - [ 0.0025,  0.0025]
+            - [ 0.0,     0.0025]
+        end_q4:
+          weight: 1.0
+          vertices:
+            - [-0.0025,  0.0]
+            - [ 0.0,     0.0]
+            - [ 0.0,     0.0025]
+            - [-0.0025,  0.0025]
+  weight_laws:
+    - 'start_q1,end_q1: 4.8e11 - 4.11e12*z'
+    - 'start_q2,end_q2: 4.8e11 - 4.11e12*z'
+    - 'start_q3,end_q3: 4.8e11 - 4.11e12*z'
+    - 'start_q4,end_q4: 4.8e11 - 4.11e12*z'
+  shear_weight_laws:
+    - 'start_q1,end_q1: 2.0e11 - 1.74e12*z'
+    - 'start_q2,end_q2: 2.0e11 - 1.74e12*z'
+    - 'start_q3,end_q3: 2.0e11 - 1.74e12*z'
+    - 'start_q4,end_q4: 2.0e11 - 1.74e12*z'

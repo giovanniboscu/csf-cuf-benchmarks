@@ -1,0 +1,15 @@
+model:
+  csf_yaml: ../models/geometry.yaml
+problem:
+  type: composite
+  load:
+    adapter: csf.cuf.adapters.problem.loads.physical_point_load
+    x_fraction: 1.0
+    point:
+      y: 0.0
+      z: 0.0
+    components:
+      y: 100.0
+  constraint:
+    adapter: csf.cuf.adapters.problem.constraints.physical_start_section_clamp
+    location: start

@@ -1,0 +1,39 @@
+case:
+  name: torsion_1domain
+problem:
+  yaml: ../problems/torsion_1domain.yaml
+cuf:
+  basis: lagrangeL9
+  order: 2
+  basis_options:
+    domain_source: csf_polygons
+    mapping: isoparametric
+    connectivity: shared_points
+    boundary_tolerance: 1.0e-10
+longitudinal:
+  method: finite_element
+  basis: lagrange
+  order: 20
+  gauss_order: 23
+  material_polynomial_degree: 1
+  elements: 1
+section_integration:
+  method: fixed_gauss_polygon
+  gauss_order: 12
+solver:
+  correctionMITC: false
+  mitcDiagnostic: false
+  verifyMITCAssembly: false
+  equilibration:
+    iterations:
+    - 1
+sampling:
+  stations:
+  - 0.5
+  - 0.8
+  - 1.0
+  displacement_samples: 201
+  stress_grid: 41
+output:
+  adapter: csf.cuf.adapters.output.post
+  directory: ../output/torsion_1domain

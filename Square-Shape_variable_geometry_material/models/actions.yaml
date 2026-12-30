@@ -1,0 +1,75 @@
+CSF_ACTIONS:
+  stations:
+    station_edge:
+    - 0.0
+    - 0.1
+    station_check:
+    - 0.0
+    - 0.05
+    - 0.08
+    - 0.1
+  actions:
+  - plot_volume_3d:
+      params:
+        title: Murin 2025 - Case 1 - one domain
+        seed: w
+  - plot_weight:
+      params:
+        num_points: 201
+      output:
+      - stdout
+  - plot_shear_weight:
+      params:
+        num_points: 201
+      output:
+      - stdout
+  - plot_properties:
+      properties:
+      - A
+      - Ix
+      - Iy
+      - Ip
+      - J_s_vroark
+      params:
+        num_points: 201
+  - plot_section_2d:
+      stations:
+      - station_check
+  - section_selected_analysis:
+      stations:
+      - station_check
+      properties:
+      - A
+      - Cx
+      - Cy
+      - Ix
+      - Iy
+      - Ixy
+      - Ip
+      - I1
+      - I2
+      - rx
+      - ry
+      - Wx
+      - Wy
+      - J_s_vroark
+      - J_s_vroark_fidelity
+      params:
+        fmt_display: .10e
+  - section_area_by_weight:
+      stations:
+      - station_check
+      params:
+        group_mode: id
+        include_per_polygon: true
+        fmt_display: .10e
+      output:
+      - stdout
+  - volume:
+      stations:
+      - station_edge
+      params:
+        n_points: 20
+        fmt_display: .10e
+      output:
+      - stdout
