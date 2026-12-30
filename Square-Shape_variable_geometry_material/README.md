@@ -120,6 +120,21 @@ The colour gradient from red to blue illustrates its continuous
 variation along the beam, from higher to lower stiffness values.*
 
 
+#### Physical model definition files
+
+The physical geometry and material distribution are defined
+through the following Continuous Section Field (CSF) model files:
+
+| Model file | Description |
+|---|---|
+| [geometry.yaml](models/geometry.yaml) | Tapered square-section beam represented by a single polygon, with continuously varying geometry and elastic material properties along the longitudinal axis. |
+| [geometry_16domains.yaml](models/geometry_16domains.yaml) | The same physical beam represented by sixteen connected polygonal domains, preserving the original geometry and material laws while allowing a finer transverse kinematic approximation. |
+
+Both models describe the same physical beam. The polygonal
+subdivision does not modify the geometry or material distribution,
+but provides different transverse domain configurations for
+the Carrera Unified Formulation (CUF).
+
 ## Numerical results
 
 ---
