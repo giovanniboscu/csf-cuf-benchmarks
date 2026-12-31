@@ -1,4 +1,4 @@
-# C-section beam — refinement near the clamps
+# C-section beam - refinement near the clamps
 
 [Clamp-enrichment benchmark](../README.md) · [General guide](../../docs/structural_modeling/README.md) · [Central-enrichment study](../../C-Shape_local_volumetric_enrichment/docs/Loads_and_constraints.md)
 

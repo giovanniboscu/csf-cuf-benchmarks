@@ -1,4 +1,4 @@
-# Square-section beam — loads and initial clamp
+# Square-section beam - loads and initial clamp
 
 [Square benchmark](../README.md) · [General guide](../../docs/structural_modeling/README.md) · [Existing adapter configuration](../../docs/structural_modeling/03_existing_adapters.md)
 

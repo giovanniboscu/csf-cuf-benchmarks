@@ -1,4 +1,4 @@
-# C-section beam — point force and two clamps with local enrichment
+# C-section beam - point force and two clamps with local enrichment
 
 [C-section benchmark](../README.md) · [General guide](../../docs/structural_modeling/README.md) · [Custom adapter development](../../docs/structural_modeling/04_custom_adapters.md)
 

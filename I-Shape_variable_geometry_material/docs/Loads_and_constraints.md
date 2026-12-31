@@ -1,4 +1,4 @@
-# I-section beam — distributed loads and transverse end support
+# I-section beam - distributed loads and transverse end support
 
 [I-section benchmark](../README.md) · [General guide](../../docs/structural_modeling/README.md) · [Existing adapter configuration](../../docs/structural_modeling/03_existing_adapters.md)
 
@@ -47,11 +47,11 @@ problem:
 
 This one module supplies both functions. The other models use the same structure with their respective model files: [prismatic variable bending](../problem/bending_PV.yaml) and [tapered variable bending](../problem/bending_TV.yaml).
 
-### Step 1 — identify the physical surface
+### Step 1 - identify the physical surface
 
 `polygon_name` is the name of the physical polygon at the start section. `edge_start_point_id` is the zero-based index of the first vertex; the second is the succeeding vertex (wrap to the first at the end of the list). In the constant model `bottom_flange`, edge 0 connects the transverse vertices ((-33.3333,-75)) and ((33.3333,-75)) millimetres. In the tapered model at its final section the same edge lies at transverse $z=-60$ millimetres. Both ends are horizontal (constant $z$ along the edge). The section provider identifies the corresponding domain and returns the actual edge at each longitudinal station.
 
-### Step 2 — define the signed traction law
+### Step 2 - define the signed traction law
 
 Let $x_0,x_1$ be the physical endpoints, $A$ the signed peak traction and $t_z(x)$ the traction in direction $z$ per actual surface area. The law is
 
@@ -61,7 +61,7 @@ $$
 
 Here $\pi$ is the circle constant and $\sin$ is the sine function. With $A=-1$ newton per square millimetre, at $x=x_0$ and $x=x_1$ the force intensity is zero; at the midpoint the sine is one and the traction equals minus one newton per square millimetre.
 
-### Step 3 — use actual surface area
+### Step 3 - use actual surface area
 
 Let $w(x)$ be the physical width of the selected edge and $z_e(x)$ its transverse elevation. Let $s$ be the slope of that elevation along the beam, which is constant for this linearly ruled surface. Here
 
@@ -77,7 +77,7 @@ $$
 
 The square-root factor accounts for the sloping surface. The same signed traction amplitude remains a force per actual area even when geometry changes. The physical load resultant per unit longitudinal coordinate is $t_z(x)w(x)\sqrt{1+s^2}$; in the prismatic model the slope factor is exactly one.
 
-### Step 4 — project and assemble
+### Step 4 - project and assemble
 
 The source [surface_halfwave_transverse_supported.py](https://github.com/giovanniboscu/continuous-section-field/blob/main/src/csf/cuf/adapters/problem/surface_halfwave_transverse_supported.py) implements the steps with these objects:
 

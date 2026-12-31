@@ -100,7 +100,7 @@ All complete files are under [examples](examples/README.md). Their output direct
 
 Open [point_force.py](examples/adapters/point_force.py). The implementation is a teaching variant of the source [physical_point_load.py](https://github.com/giovanniboscu/continuous-section-field/blob/main/src/csf/cuf/adapters/problem/loads/physical_point_load.py). It computes the projected force directly through each node's active catalogue rather than presupposing a particular basis.
 
-### Block 1 — validate physical options and construct the object
+### Block 1 - validate physical options and construct the object
 
 At the bottom of the module, `build_problem` checks the type `composite`, the permitted keys, finite numerical values and the interval fraction. `PointForce` stores only the physical inputs:
 
@@ -113,7 +113,7 @@ self.components = dict(components)
 
 `x_fraction` is a length-independent location in the closed interval from 0 to 1. `y` and `z` are transverse physical coordinates, and `components` maps directions to forces in model units. The example verifies the values but does not autonomously locate the point inside an arbitrary physical polygon. For a new geometry, verify the point belongs to the material at its longitudinal station.
 
-### Block 2 — resolve physical position and find the element
+### Block 2 - resolve physical position and find the element
 
 Let $x_p$ denote the longitudinal coordinate of the force and $\alpha$ its fractional position. Given the physical endpoints $x_0,x_1$, the code evaluates
 
@@ -139,7 +139,7 @@ shape = np.asarray(selected.shape_values(xi), dtype=float)
 
 Here `np` is the conventional local name for the NumPy numerical-array library; `shape[a]` is the value of the longitudinal interpolation function at the force position for local node `a`. It is not necessarily a weight of positive sign for higher-order interpolation.
 
-### Block 3 — assemble a contribution to the correct unknown
+### Block 3 - assemble a contribution to the correct unknown
 
 The full projection loop is:
 
@@ -164,7 +164,7 @@ for a, node in enumerate(selected.node_ids):
 
 Each addition is exactly the product derived in the [virtual-work chapter](02_loads_and_constraints.md#22-concentrated-force-scalar-to-vector): longitudinal function value, transverse function value and the physical component of force. A term inactive at a node is never assembled. The explicit `x=x` in the transverse evaluation is important when the physical section changes along the beam.
 
-### Block 4 — return the load and expose the physical definition
+### Block 4 - return the load and expose the physical definition
 
 The method returns both the vector and state. A `SimpleNamespace` is a standard Python object allowing attributes such as `state.x`. The tutorial additionally provides `physical_point_loads`, returning a point and a three-component force independently of the numerical basis and mesh, and `tracked_points`, for output sampling. The physical definition is useful when comparing with an independent three-dimensional model. It does not automatically make every external finite-element driver support this custom module.
 

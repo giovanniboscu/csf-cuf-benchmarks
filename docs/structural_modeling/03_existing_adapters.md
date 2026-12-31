@@ -14,7 +14,7 @@ The following syntax describes the interfaces implemented in the [main repositor
 
 The following three forms are deliberately distinguished. They describe two software responsibilities (load and constraints), with three ways to declare them.
 
-### Form A — one adapter, selected in the case file
+### Form A - one adapter, selected in the case file
 
 The adapter created by the selected module supplies both `build_load_vector` and `build_constraints`. The problem file contains the type and the options accepted by this module.
 
@@ -41,7 +41,7 @@ problem:
 
 The adapter name is a dotted Python module reference: each dot separates a package or module name; the parser imports the named installed module. For a local Python file instead, use a relative reference such as `../adapters/my_problem.py`, resolved from the case file's directory. The actual module, not a global lookup of `problem.type`, defines the meaning of `surfaces` and `amplitude`.
 
-### Form B — two modules, both selected in the case file
+### Form B - two modules, both selected in the case file
 
 The case selects one load module and one constraint module. Both factories receive the same physical problem type and the same options mapping from the problem file. The loader composes their results; the solver still receives one object.
 
@@ -73,7 +73,7 @@ The load module is a compatibility view of the historical combined adapter: the 
 
 The objects need not be of the same class. The constraint factory must be compatible with the options passed to it; this particular constraint factory ignores the physical options and always supplies two full clamps. Do not assume all constraint factories behave that way.
 
-### Form C — composite problem, with independent components in the problem file
+### Form C - composite problem, with independent components in the problem file
 
 A **composite problem** combines exactly one load component and one constraint component into the solver-facing problem object. In this declaration, the case only points to the problem file; the problem specifies its own modules and each receives only its own options.
 
