@@ -2,21 +2,29 @@
 
 [Back to the benchmark overview](../README.md)
 
+
 ## Reproducing the characterization
 
-This page records the direct characterization of the Tapered Variable (TV) physical model, defined in [double_t_TV.yaml](../models/double_t_TV.yaml), using Continuous Section Field (CSF).
+The characterization of the Tapered Variable (TV) model
+is performed directly using Continuous Section Field (CSF).
 
-The model consists of three physical domains: the top flange, the web and the bottom flange. Its geometry and material properties vary along the member. The longitudinal coordinate is `z`, ranging from 0 to 1000 millimetres (mm) (millimetres), while `X` and `Y` are the cross-sectional coordinates.
+Two configuration files are required:
 
-The following command was executed in the directory containing the model and the action configuration:
+- [double_t_TV.yaml](../models/double_t_TV.yaml):
+  defines the physical model, including cross-sectional geometry,
+  polygonal domains and longitudinal material variation laws.
+
+- [action.yaml](../models/action.yaml):
+  defines the sequence of visualization and analysis operations
+  performed on the physical model, including volume plots,
+  material distributions, sectional properties and numerical reports.
+
+From the benchmark directory, execute:
 
 ```bash
+cd models
 csf-actions double_t_TV.yaml action.yaml
 ```
-
-All seven configured actions completed successfully. The action configuration file is required to reproduce the same sequence of plots and reports.
-
-The figures below are the original graphical outputs of this execution, cropped to remove the desktop and application window borders and saved in lossless WebP format. No numerical curves have been reconstructed.
 
 ## Geometry and material fields
 
