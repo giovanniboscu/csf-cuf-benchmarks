@@ -1,0 +1,16 @@
+# Teaching example only; not an article production case.
+model:
+  csf_yaml: ../../../../Square-Shape_variable_geometry_material/models/geometry.yaml
+problem:
+  type: composite
+  load:
+    adapter: ../adapters/point_force.py
+    x_fraction: 1.0
+    point:
+      y: 0.0
+      z: 0.0
+    components:
+      x: 100.0
+  constraint:
+    adapter: ../adapters/start_clamp.py
+    location: start

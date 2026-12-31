@@ -14,6 +14,15 @@ The CSF-CUF implementation is maintained in the [continuous-section-field reposi
 
 See the [installation guide](docs/Installation.md) to install the latest implementation from the source repository and the dependencies required to reproduce the benchmarks.
 
+## Structural modelling guide
+
+[General structural modelling documentation](docs/structural_modeling/README.md)
+
+A step-by-step guide to physical models, loads, boundary conditions,
+numerical approximations, and the use and development of combined
+or separate problem adapters, with practical examples drawn from
+the benchmarks below.
+
 ## Benchmarks
 
 | Benchmark | Description |
