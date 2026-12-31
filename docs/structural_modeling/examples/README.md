@@ -61,6 +61,10 @@ csf-cuf cases/square_axial_builtin.yaml
 
 All cases select the same output adapter and separate directories beneath `results/`: `builtin`, `split`, and `combined`. The solver may also write its own diagnostics under `diagnostics/` in the current example working directory; a later run can replace these intermediate diagnostics. The original square benchmark outputs are not overwritten.
 
+Before comparing the results, follow the
+[post-processing and visualization procedure](../Release_and_validation.md#31-inspect-and-visualize-the-numerical-results)
+to generate and inspect the displacement, strain and stress diagrams.
+
 ## 4. Compare the results
 
 A comparison script checks every numeric array of the two custom compressed NumPy solution archives (file extension `.npz`):

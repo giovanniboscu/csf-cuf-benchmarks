@@ -65,6 +65,114 @@ python tests/compare_custom_solutions.py
 python tests/check_square_trace.py --route split --route combined
 ```
 
+### 3.1 Inspect and visualize the numerical results
+
+The solver produces a numerical representation of the displacement field.
+Post-processing reconstructs displacements, strains and stresses at
+physical positions and presents them as numerical values and diagrams.
+
+The following commands are executed from the `examples` directory.
+
+Select the solution to examine:
+
+```bash
+route=split
+model=../../../Square-Shape_variable_geometry_material/models/geometry.yaml
+checkpoint=results/${route}/square_axial_${route}_eq1.cuf.npz
+```
+
+The `route` variable identifies the selected adapter configuration.
+The `model` variable identifies the physical geometry and materials.
+The `checkpoint` variable identifies the saved numerical solution.
+
+#### Read the numerical response
+
+```bash
+cat results/${route}/response_eq1.txt
+```
+
+The response contains the physical coordinates and the three displacement
+components: `ux` along the beam axis, and `uy` and `uz` in the transverse
+directions. The displacement values are expressed in metres.
+
+#### Evaluate the solution at a physical point
+
+```bash
+python -m csf.cuf.tools.evaluate_compiled_field \
+  "$checkpoint" \
+  --x 0.1 --y 0 --z 0
+```
+
+Here, x is the longitudinal coordinate, and y and z are the transverse
+coordinates, expressed in metres. The selected point is the centre of
+the free-end section.
+
+The command reconstructs the displacement, its spatial derivatives
+and the strain components at that point.
+
+#### Generate longitudinal diagrams
+
+```bash
+python -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
+  --csf-yaml "$model" \
+  --checkpoint "$checkpoint" \
+  --points 201 \
+  --vertices all \
+  --output-dir "results/${route}/plots/longitudinal"
+```
+
+The command uses 201 longitudinal positions and follows all the
+vertices of the varying cross-section. It generates displacement,
+strain and stress diagrams.
+
+Inspect in particular:
+
+- `ux_along_boundary.png`: longitudinal displacement.
+- `epsilon_xx_along_boundary.png`: longitudinal normal strain.
+- `sigma_xx_along_boundary.png`: longitudinal normal stress.
+
+#### Generate transverse section maps
+
+```bash
+python -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
+  --csf-yaml "$model" \
+  --checkpoint "$checkpoint" \
+  --transverse-x 0.05 \
+  --transverse-grid 41 \
+  --output-dir "results/${route}/plots/midspan"
+```
+
+The longitudinal position x = 0.05 metres corresponds to the middle
+of the beam. The grid parameter controls the spatial sampling resolution
+across the section.
+
+Inspect in particular:
+
+- `ux_transverse.png`: longitudinal displacement distribution.
+- `sigma_xx_transverse.png`: longitudinal normal stress distribution.
+- `shear_stress_vector_transverse.png`: transverse distribution of
+  longitudinal shear stress vectors.
+
+The physical model is required for stress recovery because stresses
+depend on both the displacement derivatives and the material properties.
+
+#### Locate and open the figures
+
+```bash
+find "results/${route}/plots" -name '*.png'
+```
+
+Open the generated images using a graphical image viewer.
+
+Repeat this procedure with `route=combined` and, after solving the
+installed-adapter example, with `route=builtin`.
+
+The diagrams allow the reader to examine the physical response of each
+configuration rather than relying exclusively on numerical comparison
+and verification messages.
+
+### 3.2 Interpret the verification checks
+
 Expected checks:
 
 | Check | Interpretation |
