@@ -2,7 +2,6 @@
 
 ## Software and reproducibility
 
-CSF-CUF source revision: `3612eb8b9287d53421cbe56edcf5b749e5114030`.
 
 See the [installation guide](../docs/Installation.md)
 for software requirements and installation instructions.
