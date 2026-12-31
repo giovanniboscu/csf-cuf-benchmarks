@@ -8,18 +8,18 @@ CSF_ACTIONS:
     station_edge:
       - 0
       - 1000
-  actions:  
+  actions:
     - plot_volume_3d:
         params:
           seed: s
-          title: "Not prismatic"  
-          equalize_z: false       
+          title: ""
+          equalize_z: false
 
     - plot_volume_3d:
         params:
           seed: w
-          title: "Not prismatic"  
-          equalize_z: false             
+          title: "Not prismatic"
+          equalize_z: false
     - plot_weight:
         output:
           - stdout
@@ -29,7 +29,7 @@ CSF_ACTIONS:
         stations:
           - station_edge
         show_ids: True
-        show_vertex_ids: True          
+        show_vertex_ids: True
     - section_selected_analysis:
         stations:
           - station_edge
@@ -40,5 +40,5 @@ CSF_ACTIONS:
         output:
           - stdout
           - volume_report.txt
-                                   
+
 
