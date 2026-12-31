@@ -39,6 +39,8 @@ python -m pip install --upgrade pip
 
 ## 4. Install CSF-CUF
 
+### 4.1 First installation
+
 Install the current implementation directly from the main branch of the source repository:
 
 ```bash
@@ -46,6 +48,35 @@ python -m pip install "git+https://github.com/giovanniboscu/continuous-section-f
 ```
 
 This installs the Python package and the dependencies declared by the source project.
+
+### 4.2 Update an existing installation
+
+If the virtual environment already contains the software, activate it
+and update the installation directly from the main branch:
+
+```bash
+python -m pip install --upgrade --force-reinstall --no-deps "git+https://github.com/giovanniboscu/continuous-section-field.git@main"
+```
+
+The `--force-reinstall` option ensures that the latest source code is
+installed even when the package version number has not changed.
+
+The `--no-deps` option preserves the existing dependencies.
+
+Check that the installed dependencies remain compatible:
+
+```bash
+python -m pip check
+```
+
+If the source project introduces new dependency requirements,
+repeat the installation without the `--no-deps` option:
+
+```bash
+python -m pip install --upgrade --force-reinstall "git+https://github.com/giovanniboscu/continuous-section-field.git@main"
+```
+
+Verify the installation again before running the benchmarks.
 
 ## 5. Install benchmark dependencies
 
