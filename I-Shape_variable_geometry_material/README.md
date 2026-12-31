@@ -12,6 +12,8 @@ This benchmark suite illustrates the integration of the **Continuous Section Fie
 
 CSF provides the physical description of the beam, including its cross-sectional domains, geometry and constitutive properties along the longitudinal axis.
 
+CSF can also be used as a standalone tool for geometric and material characterization, independently of any structural solver or kinematic approximation. The `csf-actions` command provides direct access to geometry visualization, material distributions, sectional properties and volume integrals.
+
 CUF provides the kinematic approximation of the three-dimensional displacement field through transverse expansions and longitudinal interpolation functions.
 
 The physical description and the kinematic approximation are defined separately, allowing different numerical approximations to be applied to the same CSF model without modifying its physical definition.
