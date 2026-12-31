@@ -12,22 +12,28 @@ def main():
     a=p.parse_args()
     root=a.root
     result=[]
-    def add(source,quantity,unit,value,ref=None,reference="",notes=""):
-        value=float(value)
-        if not np.isfinite(value):
+    def add(source,quantity,unit,value=None,ref=None,reference="",notes="", *, kind=None):
+        value = None if value is None else float(value)
+        if value is not None and not np.isfinite(value):
             raise ValueError(f"Nonfinite {quantity}")
-        err=None if ref in (None,0) else 100*(abs(value)/abs(ref)-1)
+        if kind is None:
+            kind = "beam_comparison" if ref is not None else "diagnostic"
+        if kind in ("published_reference_only", "analytical_reference_only") and value is not None:
+            raise ValueError("A reference-only row cannot have a computed counterpart")
+        comparable = value is not None and ref is not None and kind != "diagnostic"
+        err = 100*(abs(value)/abs(ref)-1) if comparable and ref != 0 else None
         result.append(dict(source=source,quantity=quantity,unit=unit,reference=reference,
                            published_or_reconstructed=ref,computed=value,
-                           absolute_error=None if ref is None else abs(value-ref),
-                           relative_magnitude_error_pct=err,notes=notes))
-        print(f"{source:22s} {quantity:44s} {value: .10g} {unit}"+
-              (f" ({err:+.6f}%)" if err is not None else ""))
+                           absolute_error=abs(value-ref) if comparable else None,
+                           relative_magnitude_error_pct=err,notes=notes,comparison_kind=kind))
+        shown = ref if value is None else value
+        print(f"{source:22s} {quantity:44s} {shown: .10g} {unit}"
+              + (f" ({err:+.6f}%)" if err is not None else "") + f" [{kind}]")
     def metrics(source,v,ref,unit,reference,mask=None):
         if mask is not None: v,ref=v[mask],ref[mask]
         d=v-ref
-        add(source,"Relative discrete L2 error","%",100*np.linalg.norm(d)/np.linalg.norm(ref),reference=reference)
-        add(source,"Maximum absolute error",unit,max(abs(d)),reference=reference)
+        add(source,"Relative discrete L2 error","%",100*np.linalg.norm(d)/np.linalg.norm(ref),reference=reference,kind="analytical_comparison")
+        add(source,"Maximum absolute error",unit,max(abs(d)),reference=reference,kind="analytical_comparison")
     def table(path):
         data=np.genfromtxt(path,delimiter=",",names=True)
         if not np.isfinite(np.array(data.tolist(),dtype=float)).all():
@@ -45,16 +51,20 @@ def main():
 
     rot=table(root/"fig8c/rotation.csv")
     xr=stations(rot); ref=rot["murin_rad"]
-    for k,label in (("corners_mean_rad","Corner mean"),("side_midpoints_mean_rad","Side midpoint mean")):
-        v=rot[k]
-        for reference,r in (("Murín, Table 2",.00591),("ANSYS, Table 2",.00583)):
-            add("Table 2",label+" tip twist","rad",v[-1],r,reference,
-                "Solid rotation extraction not specified by paper")
-        for pos in (.05,.08,.1):
-            j=station(xr,pos)
-            add("Fig. 8c",f"{label}, x={pos:g} m","rad",v[j],ref[j],"Murín Eq. (18), reconstructed")
-        metrics("Fig. 8c "+label,v,ref,"rad","Murín Eq. (18), reconstructed")
-    add("Fig. 8c","Maximum corner/midpoint twist difference","rad",
+    add("Table 2","Published terminal beam twist","rad",ref=.00591,
+        reference="Murín, Table 2",kind="published_reference_only")
+    add("Table 2","Published terminal solid-model twist","rad",ref=.00583,
+        reference="ANSYS, Table 2",kind="published_reference_only",
+        notes="External rotation extraction is not specified.")
+    for pos in (.05,.08,.1):
+        j=station(xr,pos)
+        add("Analytical beam",f"Reconstructed section twist, x={pos:g} m","rad",
+            ref=ref[j],reference="Murín Eq. (18), reconstructed",
+            kind="analytical_reference_only",notes="Generalized beam twist, not a local rotation.")
+        for k,label in (("corners_mean_rad","Corner mean"),("side_midpoints_mean_rad","Side midpoint mean")):
+            add("Local rotation",f"{label}, x={pos:g} m","rad",rot[k][j],
+                notes="Local kinematic diagnostic; no equivalent published reference.")
+    add("Local rotation","Maximum corner/midpoint rotation difference","rad",
         max(abs(rot["corners_mean_rad"]-rot["side_midpoints_mean_rad"])))
 
     sh=table(root/"fig12/shear_along_beam.csv"); xs=stations(sh)
@@ -66,9 +76,9 @@ def main():
             add("Fig. 12",f"{side} at x={pos:g} m","MPa",abs(sh[side+"_signed_mean_MPa"][j]),m,
                 "Murín, p. 13; square section symmetry")
     for pos,m in ((.05,11.3),(.08,22.3)):
-        j=station(xs,pos)
-        add("Fig. 12",f"Side midpoint mean at x={pos:g} m","MPa",v[j],m,"ANSYS, Fig. 12/13",
-            "Boundary samples vs published solid extremum")
+        add("Fig. 12/13",f"Published solid-model section maximum at x={pos:g} m","MPa",
+            ref=m,reference="ANSYS, p. 13 / Fig. 13",kind="published_reference_only",
+            notes="Section maximum; no same-point solid-model reference at the side midpoint.")
     metrics("Fig. 12 all stations",v,ref,"MPa","Murín beam formula")
     metrics("Fig. 12 interior",v,ref,"MPa","Murín beam formula; x in [0.005, 0.095] m",
             (xs>=.005-1e-12)&(xs<=.095+1e-12))
@@ -77,12 +87,12 @@ def main():
     for side in ("bottom_xy","top_xy","left_xz","right_xz"):
         mask=sh[side+"_count"]>=2
         if mask.any():
-            add("Fig. 12",side+" maximum interface jump","MPa",max(sh[side+"_jump_MPa"][mask]),0)
+            add("Fig. 12",side+" maximum interface jump","MPa",max(sh[side+"_jump_MPa"][mask]),0,kind="diagnostic")
         else:
             print("No duplicated interface samples:",side)
-    add("Fig. 12","Maximum xy/xz magnitude difference","MPa",max(abs(v-sh["tau_xz_mean_abs_MPa"])),0)
+    add("Fig. 12","Maximum xy/xz magnitude difference","MPa",max(abs(v-sh["tau_xz_mean_abs_MPa"])),0,kind="diagnostic")
 
-    for name,pos,m,solid in (("fig13a",.05,11.4,11.3),("fig13b",.08,22.27,22.3)):
+    for name,pos in (("fig13a",.05),("fig13b",.08)):
         paths=list((root/name).rglob("tau_xy_transverse.csv"))
         if len(paths)!=1:
             raise ValueError(f"Expected one tau_xy_transverse.csv under {root/name}; found {len(paths)}")
@@ -96,9 +106,8 @@ def main():
         source=name.replace("fig","Fig. ")
         add(source,"Interior samples","count",len(t))
         for label,j in (("Minimum",int(np.argmin(t))),("Maximum",int(np.argmax(t)))):
-            for reference,r in (("Murín, p. 13",m),("ANSYS, Fig. 13",solid)):
-                add(source,label+" interior stress","MPa",t[j],np.sign(t[j])*r,reference,
-                    "Interior grid compared with published section extremum; not same-point")
+            add(source,label+" interior stress","MPa",t[j],
+                notes="Interior cell-centre sample; not a section maximum over the entire area.")
             add(source,label+" location y","m",y[j])
             add(source,label+" location z","m",z[j])
         key=lambda b,c:(round(float(b),10),round(float(c),10))
@@ -106,9 +115,9 @@ def main():
         if len(index)!=len(t): raise ValueError("Duplicate map coordinates")
         iy=[index[key(-b,c)] for b,c in zip(y,z)]
         iz=[index[key(b,-c)] for b,c in zip(y,z)]
-        add(source,"Maximum y-reflection residual","MPa",max(abs(t-t[iy])),0)
-        add(source,"Maximum z-antisymmetry residual","MPa",max(abs(t+t[iz])),0)
-        add(source,"Mean interior stress","MPa",np.mean(t),0)
+        add(source,"Maximum y-reflection residual","MPa",max(abs(t-t[iy])),0,kind="diagnostic")
+        add(source,"Maximum z-antisymmetry residual","MPa",max(abs(t+t[iz])),0,kind="diagnostic")
+        add(source,"Mean interior stress","MPa",np.mean(t),0,kind="diagnostic")
     out=root/"validation.csv"
     with out.open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(result[0]));w.writeheader();w.writerows(result)

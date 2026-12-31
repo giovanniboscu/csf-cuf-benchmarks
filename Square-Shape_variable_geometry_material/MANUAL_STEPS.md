@@ -16,6 +16,8 @@ Check that the visualizer supports `--longitudinal-line`, `--line-y`, `--line-z`
 
 ## 1. Common geometry and material
 
+The longitudinal laws of Young's modulus $E(x)$ and shear modulus $G(x)$ are taken directly from Murín et al. (2025), pp. 10-11. The Continuous Section Field (CSF) model used in this benchmark adopts an uncoupled two-modulus elastic constitutive law. No Poisson coefficient is specified in the input. The six-component constitutive matrix is diagonal, with entries `diag(E, E, E, G, G, G)`: Young's modulus governs the three normal stress-strain relations and the shear modulus governs the three engineering shear stress-strain relations. All off-diagonal terms are zero, including the Poisson coupling terms. The isotropic relation between the two moduli and Poisson's ratio is not imposed. Table 1 of the article lists constituent Poisson ratios of 0.20 for tungsten and 0.33 for aluminium; the constitutive law stated here describes the present implementation, not the constitutive matrix used in the authors' solid-element simulations.
+
 ![geometry 1domain](img/geometry_1domain.webp)
 
 ![geometry 16domains](img/geometry_16domains.webp)
@@ -37,6 +39,8 @@ python3 tools/section_properties.py
 ```
 
 Expected endpoint quantities: cross-section area 0.0001 and 0.000025 square metres; Young's modulus 480 and 69 gigapascals; shear modulus 200 and 26 gigapascals; axial stiffness 48,000,000 and 1,725,000 newtons; bending stiffness 400 and 3.59375 newton square metres. The Roark square torsion constant differs from the paper's rounded coefficient by about 0.595%.
+
+The `poisson_from_E_G` column in the section-property export is the value implied by an isotropic closure; it is not a constitutive coefficient used by this benchmark.
 
 Inspect `output/section_properties/validation.csv` and figures `fig6a.webp`, `fig6b.webp`, `fig7a.webp`, `fig7b.webp`.
 
@@ -69,7 +73,7 @@ csf-cuf cases/axial.yaml
 cat output/axial/response_eq1.txt
 ```
 
-### Figure 8a, centreline displacement
+### Supplementary centreline displacement and stress
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -166,7 +170,7 @@ done
 python3 tools/validate_murin2025_bending.py
 ```
 
-Baseline terminal transverse displacement: approximately 0.274478 mm. Output: `output/bending/validation.csv`.
+Baseline terminal transverse displacement: approximately 0.274477 mm. Output: `output/bending/validation.csv`.
 
 ## 4. Biaxial bending
 
@@ -303,7 +307,7 @@ find output/torsion/fig13{a,b} -name 'tau_xy_transverse.*'
 python3 tools/validate_murin2025_torsion.py --root output/torsion
 ```
 
-Baseline terminal twist from corners: 0.006002506 rad; side-midpoint mean: 0.005811085 rad. Expected 72 comparison and diagnostic rows in `output/torsion/validation.csv`.
+Baseline local rotation at the corners: 0.006002506 rad; local side-midpoint mean: 0.005811085 rad. These are distinct from the generalized beam twist. Expected 65 comparison, reference and diagnostic rows in `output/torsion/validation.csv`.
 
 ## 6. Automatic workflows
 
@@ -324,7 +328,7 @@ Complete workflow (common section properties and the four baseline load cases):
 bash run_all.sh
 ```
 
-Check the five validation tables:
+Check the five validation tables. For the four load cases, `comparison_kind` distinguishes numerical comparisons from standalone published or reconstructed reference values and internal diagnostics:
 
 ```bash
 find output -name validation.csv | sort

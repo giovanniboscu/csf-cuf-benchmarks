@@ -8,14 +8,14 @@ The Continuous Section Field (CSF) describes the physical member, and the Carrer
 
 | Published result | Article page | Reproduced quantity |
 |---|---:|---|
-| Table 2, torsion column | 10 | Terminal twist |
-| Figure 8c | 10 | Longitudinal twist curve |
+| Table 2, torsion column | 10 | Published generalized terminal twist |
+| Figure 8c | 10 | Analytical beam twist and computed local rotation measures |
 | Figure 12 | 13 | Longitudinal magnitude of torsional shear stresses at side midpoints |
 | Figure 13a | 14 | Transverse shear stress map at 50 mm |
 | Figure 13b | 14 | Transverse shear stress map at 80 mm |
 | Numerical values in the text | 13 | Shear stress values at four stations and two solid-element extrema |
 
-Figure 5 and Figures 6-7 describe the shared physical geometry and stiffnesses. This document covers the torsional response; it does not duplicate the common section-property analysis. No published curve has been digitized. The beam reference curves are reconstructed from the article's equations; the ANSYS Solid 185 results are compared at the numerical values explicitly published in the article. ANSYS is the name of the external finite element software; Solid 185 identifies its solid element.
+Figure 5 and Figures 6-7 describe the shared physical geometry and stiffnesses. This document covers the torsional response; it does not duplicate the common section-property analysis. The beam reference curves are reconstructed from the article's equations. The ANSYS Solid 185 values are recorded as published reference data; local rotations, interior-grid extrema and side-midpoint stresses are distinguished. ANSYS is the name of the external finite element software; Solid 185 identifies its solid element.
 
 ## 2. Physical model
 
@@ -42,24 +42,13 @@ $$
 | 80 | 6 | 151.2 | 60.8 |
 | 100 | 5 | 69 | 26 |
 
-Here GPa denotes gigapascals, or one billion pascals. The material is isotropic at each station, with local Poisson ratio determined by $\nu(x)=E(x)/(2G(x))-1$. The modulus laws are prescribed independently.
+Here GPa denotes gigapascals, or one billion pascals. The longitudinal laws of Young's modulus $E(x)$ and shear modulus $G(x)$ are taken directly from Murín et al. (2025), pp. 10-11. The CSF model used in this benchmark adopts an uncoupled two-modulus elastic constitutive law. No Poisson coefficient is specified in the input. The six-component constitutive matrix is diagonal, with entries `diag(E, E, E, G, G, G)`: Young's modulus governs the three normal stress-strain relations and the shear modulus governs the three engineering shear stress-strain relations. All off-diagonal terms are zero, including the Poisson coupling terms. The isotropic relation between the two moduli and Poisson's ratio is not imposed. Table 1 of the article lists constituent Poisson ratios of 0.20 for tungsten and 0.33 for aluminium; the constitutive law stated here describes the present implementation, not the constitutive matrix used in the authors' solid-element simulations.
 
 The section coordinates used in the geometry are $(X,Y,Z)$, with $Z$ longitudinal. The solver coordinates are $(x,y,z)=(Z,X,Y)$, without reversal of direction.
 
-
-| One polygon | Sixteen polygons |
-|---|---|
-| ![One polygon](../img/geometry_1domain.webp) | ![Sixteen polygons](../img/geometry_16domains.webp) |
-
-| Four domains | Sixteen domains |
-|---|---|
-| ![Four domains](../img/section_4domains_z_000mm.webp) | ![Sixteen domains](../img/section_16domains_z_080mm.webp) |
-
 | Young's modulus | Shear modulus |
 |---|---|
-| ![Young's modulus](../img/section_properties/young_modulus.webp) | ![Shear modulus](../img/section_properties/shear_modulus.webp) |
-
-![Shear modulus distribution](../img/shear_modulus_domains_q03_q04.webp)
+| ![Young modulus](../img/section_properties/young_modulus.webp) | ![Shear modulus](../img/section_properties/shear_modulus.webp) |
 
 ![Torsional stiffness](../img/section_properties/fig7b.webp)
 
@@ -72,13 +61,15 @@ Files:
 - [Original physical geometry](../models/geometry.yaml) - one polygon.
 - [Four-domain representation](../models/geometry_4domains.yaml).
 - [Sixteen-domain representation](../models/geometry_16domains.yaml) - baseline.
-- Terminal torque adapter (provided by the installed library: `csf/cuf/adapters/loads/physical_end_section_torque.py`).
-- Physical clamp adapter (provided by the installed library: `csf/cuf/adapters/constraints/physical_start_section_clamp.py`).
+- Terminal torque adapter (`physical_end_section_torque.py`, provided by the library).
+- Physical clamp adapter (`physical_start_section_clamp.py`, provided by the library).
 - [Problem definition](../problems/torsion.yaml).
 
 The polygon subdivision does not alter the outer square or the modulus laws. In the baseline execution the terminal area is $2.5\times10^{-5}\,\mathrm{m^2}$, its polar second moment of area is $1.04166666667\times10^{-10}\,\mathrm{m^4}$, and the torque is exactly 1 N m to reported precision. The force resultant is numerically zero (transverse components below $1.2\times10^{-14}$ N).
 
 The paper describes end loading using nodal forces in its solid model (p. 11). The continuous traction distribution used here has the same resultant torque, but an identical pointwise load distribution is not established. This distinction matters near the free end.
+
+![Sixteen-polygon beam geometry](../img/geometry_16domains.webp)
 
 ## 3. Numerical approximation
 
@@ -103,6 +94,8 @@ The baseline is [cases/torsion.yaml](../cases/torsion.yaml).
 
 The 5,103 degrees of freedom are the product of 21 longitudinal interpolation points, 81 transverse interpolation points and three displacement components. The numerical discretization can be changed independently of the physical torque and geometry.
 
+![Sixteen-domain section at 80 mm](../img/section_16domains_z_080mm.webp)
+
 ### Transverse refinement
 
 | Domains | Degrees of freedom | Terminal twist from opposite corners [rad] |
@@ -111,7 +104,11 @@ The 5,103 degrees of freedom are the product of 21 longitudinal interpolation po
 | 4 | 1,575 | 0.00589768 |
 | 16 | 5,103 | 0.00600251 |
 
-The change from four to sixteen domains is approximately +1.78%. The sixteen-domain representation is selected for the present benchmark; this is a refinement observation, not a proof of complete convergence of every local stress or displacement. A single quadratic domain is too restrictive for the nonuniform axial warping of a square section under torsion.
+The first two rows are previously recorded refinement results, outside the three archived baseline workflows. The sixteen-domain representation is the baseline; the one- and four-domain configurations are retained for independent refinement runs.
+
+| One polygon | Four domains |
+|---|---|
+| ![One-polygon geometry](../img/geometry_1domain.webp) | ![Four-domain section](../img/section_4domains_z_000mm.webp) |
 
 In the complete baseline reproduction, the solver reported relative stiffness symmetry residual $7.16\times10^{-17}$, relative algebraic residual $6.59\times10^{-23}$ and constraint residual $3.46\times10^{-18}$. These are algebraic checks, not discretization error estimates.
 
@@ -148,14 +145,16 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --csv output/torsion/fig8c/fields.csv \
     --output-dir output/torsion/fig8c
 
-python3 tools/plot_murin2025_torsion_rotation.py
+python3 tools/plot_murin2025_torsion_rotation.py --fields output/torsion/fig8c/fields.csv
 ```
 
 The extraction contains 25 distinct physical vertices per station and 5,025 samples in total.
 
 - Extracted fields: `output/torsion/fig8c/fields.csv`
 - Rotation curves: `output/torsion/fig8c/rotation.csv`
-- Table 2 numerical comparison: `output/torsion/fig8c/table2_rotation.csv`
+- Table 2 published terminal twists and computed local rotation measures: `output/torsion/fig8c/table2_rotation.csv`
+
+![Longitudinal twist](../img/torsion/fig8c_rotation.png)
 
 ### Step 3 - Figure 12
 
@@ -167,14 +166,16 @@ python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
     --csv output/torsion/fig12/fields.csv \
     --output-dir output/torsion/fig12
 
-python3 tools/plot_murin2025_torsion_stress.py
+python3 tools/plot_murin2025_torsion_stress.py --fields output/torsion/fig12/fields.csv
 ```
 
 All 64 polygon-vertex identities are retained per station (12,864 samples), including coincident points belonging to neighbouring domains.
 
 - Longitudinal shear stresses: `output/torsion/fig12/shear_along_beam.csv`
 - Individual domain-side samples: `output/torsion/fig12/shear_interface_samples.csv`
-- Published-value comparison: `output/torsion/fig12/fig12_comparison.csv`
+- Beam comparison and separately recorded published solid-model section maxima: `output/torsion/fig12/fig12_comparison.csv`
+
+![Longitudinal shear stress](../img/torsion/fig12_shear.png)
 
 ### Step 4 - Figures 13a and 13b
 
@@ -197,15 +198,19 @@ The tool produces maps of all available field components. Only the shear stress 
 - Figure 13a numerical samples: `output/torsion/fig13a/torsion_eq1/transverse_x_0p05/figure_csv/tau_xy_transverse.csv`
 - Figure 13b numerical samples: `output/torsion/fig13b/torsion_eq1/transverse_x_0p08/figure_csv/tau_xy_transverse.csv`
 
+| Shear stress at 50 mm | Shear stress at 80 mm |
+|---|---|
+| ![Figure 13a](../img/torsion/fig13a_tau_xy.png) | ![Figure 13b](../img/torsion/fig13b_tau_xy.png) |
+
 ### Step 5 - Numerical validation
 
 ```bash
-python3 tools/validate_murin2025_torsion.py
+python3 tools/validate_murin2025_torsion.py --root output/torsion
 ```
 
-[Validation script](../tools/validate_murin2025_torsion.py) generates validation.csv: `output/torsion/validation.csv`, containing 72 numerical results for the baseline. This step uses the existing sampled data, without another solution. An alternative output location is supported through `--root`.
+The [validation script](../tools/validate_murin2025_torsion.py) generates `output/torsion/validation.csv`, containing 65 rows for the baseline. The `comparison_kind` column distinguishes beam stress comparisons, analytical stress comparisons, published and reconstructed reference values listed without an error, and local diagnostics. This step uses the existing sampled data without another solution. An alternative output location is supported through `--root`.
 
-All five workflow stages were executed successfully on the baseline, and the resulting validation was consistent with the separate manual workflow.
+The original manual, individual and complete workflows produced identical numerical exports. The revised post-processing and validation were executed on those exports and produced identical revised validation tables.
 
 ## 5. Reference and comparison definitions
 
@@ -224,7 +229,7 @@ $$
 \varphi_x(x)=\int_0^x\frac{M_x}{G(\xi)\,0.140\,a(\xi)^4}\,d\xi,
 $$
 
-where $\xi$ is the longitudinal integration coordinate and $M_x=1\,\mathrm{N\,m}$. The reconstructed terminal twist is 0.005910343826 rad, consistent with the rounded value 0.00591 rad in Table 2.
+where $\xi$ is the longitudinal integration coordinate and $M_x=1\,\mathrm{N\,m}$. The reconstructed terminal twist is 0.005910343826 rad, consistent with the rounded value 0.00591 rad in Table 2. The ordinate of Figure 8c appears to reach about 0.059 rad, a factor of ten larger than the tabulated beam value. The reconstructed curve uses equation (18) and the stated torque of 1 N m.
 
 For the three-dimensional displacement field, let $u_y,u_z$ be the transverse displacements and $u_{y,c},u_{z,c}$ their values at the section centroid. At a noncentral point with coordinates $y,z$, the infinitesimal rotation equivalent is
 
@@ -232,7 +237,7 @@ $$
 \theta(x,y,z)=\frac{y(u_z-u_{z,c})-z(u_y-u_{y,c})}{y^2+z^2}.
 $$
 
-The script reports the mean over the four outer corners and, separately, over the four side midpoints. A deformable cross-section need not have identical pointwise rotations. No assumption of rigid transverse motion is imposed. The article does not specify the extraction procedure for the solid-element twist; both comparisons are retained rather than selecting the more favourable one.
+The script reports the mean over the four outer corners and, separately, over the four side midpoints. A deformable cross-section need not have identical pointwise rotations. These two quantities are local kinematic diagnostics, not the generalized beam twist. The article does not report corresponding local rotation values and does not specify the extraction procedure for the solid-model twist. Published and reconstructed generalized rotations are listed separately from the local measures, without numerical errors between them.
 
 ### Shear stresses
 
@@ -246,41 +251,41 @@ For positive applied torque, the solver convention gives positive $\tau_{xy}$ ne
 
 The transverse maps use a 120 by 120 grid of cell-centre samples, not perimeter samples. Their extrema therefore need not coincide with the side-midpoint stresses used for Figure 12. The plotted orientations and colour scales of the original and reproduced maps differ; comparisons of spatial pattern use the corresponding physical directions.
 
-For any nonzero published reference $r$ and computed value $v$, the signed relative magnitude error is $100(|v|/|r|-1)$ percent. For two sampled curves, the relative discrete Euclidean norm error is 100 times the Euclidean norm of their difference divided by the Euclidean norm of the reference. All longitudinal stations are included unless a restricted interval is explicitly stated.
+For a nonzero reference stress $r$ and computed stress magnitude $v$ at the corresponding physical side midpoint, the signed relative magnitude difference is $100(|v|/|r|-1)$ percent. For the two sampled side-midpoint stress curves, the relative discrete Euclidean norm error is 100 times the Euclidean norm of their difference divided by the Euclidean norm of the analytical beam reference. All longitudinal stations are included unless a restricted interval is explicitly stated.
 
 ## 6. Baseline results
 
-### Table 2 - terminal torsional rotation
+### Table 2 - published terminal torsional rotation
 
-| Model / extraction | Twist [rad] | Error vs Murín | Error vs ANSYS |
-|---|---:|---:|---:|
-| Murín, Table 2 | 0.005910 | - | - |
-| ANSYS Solid 185, Table 2 | 0.005830 | - | - |
-| CSF-CUF, corner mean | 0.006002506 | +1.565% | +2.959% |
-| CSF-CUF, side-midpoint mean | 0.005811085 | −1.674% | −0.324% |
+| Published model | Twist [rad] |
+|---|---:|
+| Murín, beam element | 0.005910 |
+| ANSYS Solid 185 | 0.005830 |
 
-### Figure 8c - longitudinal twist (article p. 10)
+### Figure 8c - analytical beam twist and local rotation measures
 
-![Figure 8c reproduction: longitudinal twist](../img/torsion/fig8c_rotation.png)
+![Analytical beam twist and local rotation measures](../img/torsion/fig8c_rotation.png)
 
-| Position [mm] | Reconstructed Murín [rad] | Corner mean [rad] | Side-midpoint mean [rad] |
+| Position [mm] | Analytical beam twist [rad] | Local corner mean [rad] | Local side-midpoint mean [rad] |
 |---:|---:|---:|---:|
 | 50 | 0.000451872 | 0.000448305 | 0.000448836 |
 | 80 | 0.001788653 | 0.001775851 | 0.001779170 |
 | 100 | 0.005910344 | 0.006002506 | 0.005811085 |
 
-The relative curve errors over all 201 stations are 0.748% for corners and 0.679% for side midpoints. The maximum difference between the two computed twist measures is 0.000191421 rad, at the end. The ANSYS value is plotted as a terminal marker only; no external longitudinal curve is reconstructed from unavailable raw data.
+The maximum difference between the two computed local rotation measures is 0.000191421 rad, at the end. The figure displays the independently reconstructed beam twist and the two local diagnostics as distinct quantities. The ANSYS marker shows the value printed in Table 2.
 
 ### Figure 12 - longitudinal shear stress (article p. 13)
 
 ![Figure 12 reproduction: longitudinal shear stress](../img/torsion/fig12_shear.png)
 
-| Position [mm] | Murín [MPa] | ANSYS [MPa] | Computed mean magnitude [MPa] | Error vs Murín | Error vs ANSYS |
-|---:|---:|---:|---:|---:|---:|
-| 0 | 4.81 | - | 4.263241 | −11.367% | - |
-| 50 | 11.40 | 11.30 | 11.741711 | +2.997% | +3.909% |
-| 80 | 22.27 | 22.30 | 22.994098 | +3.251% | +3.113% |
-| 100 | 38.48 | - | 34.698523 | −9.827% | - |
+| Position [mm] | Murín beam side-midpoint stress [MPa] | Computed mean magnitude [MPa] | Difference vs beam |
+|---:|---:|---:|---:|
+| 0 | 4.81 | 4.263241 | −11.367% |
+| 50 | 11.40 | 11.741711 | +2.997% |
+| 80 | 22.27 | 22.994098 | +3.251% |
+| 100 | 38.48 | 34.698523 | −9.827% |
+
+The article reports solid-model section maxima of 11.30 MPa at 50 mm and 22.30 MPa at 80 mm (p. 13, Figures 12 and 13). They are shown as separate published markers; they are not reference values at specified coincident sample points.
 
 The relative error in the curve is 3.722% over the complete member and 2.687% over the interior interval from 5 to 95 mm. The maximum sampled side-midpoint magnitude is 39.683846 MPa at 99 mm. The maximum difference between the coincident domain-side samples at the four midpoints is $1.31\times10^{-7}$ MPa. This check is restricted to the sampled lines, not every interface.
 
@@ -299,20 +304,13 @@ Discrepancies near the ends can reflect local clamp and loading effects, differe
 | Interior samples | 14,400 | 14,400 |
 | Minimum [MPa] | −11.570939 | −22.657922 |
 | Maximum [MPa] | +11.570937 | +22.657922 |
-| ANSYS reported magnitude [MPa] | 11.30 | 22.30 |
-| Relative magnitude error vs ANSYS (positive maximum) | +2.398% | +1.605% |
 | Maximum reflection residual in $y$ [MPa] | 9.84 × 10⁻⁷ | 1.33 × 10⁻⁷ |
 | Maximum antisymmetry residual in $z$ [MPa] | 2.40 × 10⁻⁶ | 7.93 × 10⁻⁸ |
 
-For reflection in $y$, the check is the absolute difference of stress values at $(y,z)$ and $(-y,z)$; for antisymmetry in $z$, it is the absolute sum at $(y,z)$ and $(y,-z)$. The extrema are close to the expected opposite side midpoints. The maps reproduce the published distribution qualitatively. The reference extrema come from a different sampling and no external pointwise grid is available; consequently these are extremum comparisons, not full-field numerical errors against ANSYS.
+For reflection in $y$, the check is the absolute difference of stress values at $(y,z)$ and $(-y,z)$; for antisymmetry in $z$, it is the absolute sum at $(y,z)$ and $(y,-z)$. The extrema are close to the expected opposite side midpoints. The maps reproduce the published distribution qualitatively. The published solid-model section maxima are listed in the Figure 12 section. The computed interior-grid extrema above are local samples and are reported separately.
 
-## 7. Completion and reproducibility
+## 7. Summary and reproducibility
 
-- [x] Table 2: terminal twist comparison.
-- [x] Figure 8c: reconstructed analytical curve and computed longitudinal twists.
-- [x] Figure 12: longitudinal torsional shear magnitude, all published scalar values.
-- [x] Figures 13a and 13b: generated and visually checked maps; extrema and symmetry checks.
-- [x] Combined validation table and successful complete workflow.
-- [x] Reproduction commands and figure references documented.
+The side-midpoint shear stress comparison against the analytical beam expression gives a relative discrete error of 3.722% over the complete member and 2.687% over the interior interval from 5 to 95 mm. The analytical generalized twist, the published terminal twist values, the two computed local rotation measures and the transverse stress maps are recorded as distinct quantities.
 
-The baseline demonstrates agreement with external published results for a member with simultaneous geometric and material variation. The local stress discrepancies and the ambiguity of solid-model twist extraction are retained in the reporting. The study does not claim exact equality of three-dimensional loading distributions, full-field external verification, or proof of complete discretization convergence.
+The revised rotation and shear post-processing scripts and the validation script were executed on the existing numerical exports of the three baseline workflows, without a new structural solution. They generated identical revised validation tables.

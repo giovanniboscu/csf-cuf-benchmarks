@@ -8,12 +8,12 @@ The Continuous Section Field (CSF) describes the physical member, and the Carrer
 
 | Published result | Page | Reproduced quantity |
 |---|---:|---|
-| Table 2, bending column | 10 | Both transverse tip displacement components, using symmetry and linear superposition |
+| Table 2, bending column | 10 | Derived beam reference for both transverse tip components, by symmetry and linear superposition |
 | Figure 10b | 11 | Longitudinal normal stress at the section corners |
 | Figure 11b | 12 | Midspan normal stress map |
 | Numerical values in the text | 13 | Corner stresses and external solid-element stress extrema |
 
-Figure 8b is already reproduced in the uniaxial benchmark. The current biaxial displacement components are checked against the individual-load terminal values of Table 2; no additional published biaxial deflection curve is claimed. Published curves are not digitized.
+Figure 8b is covered by the uniaxial benchmark. A reference for the individual transverse components under simultaneous loading is derived from the beam-element values in Table 2 by symmetry and linear superposition. Solid-model individual-load values are recorded separately.
 
 ## 2. Physical model
 
@@ -51,7 +51,7 @@ $$
 | Midpoint, x = 0.05 m | 7.5 | 274.5 | 113 |
 | Free end, x = 0.1 m | 5.0 | 69 | 26 |
 
-The material is isotropic at each station. The independently prescribed moduli determine the local Poisson ratio by $\nu(x)=E(x)/(2G(x))-1$; it is not prescribed as a constant.
+The longitudinal laws of Young's modulus $E(x)$ and shear modulus $G(x)$ are taken directly from Murín et al. (2025), pp. 10-11. The CSF model used in this benchmark adopts an uncoupled two-modulus elastic constitutive law. No Poisson coefficient is specified in the input. The six-component constitutive matrix is diagonal, with entries `diag(E, E, E, G, G, G)`: Young's modulus governs the three normal stress-strain relations and the shear modulus governs the three engineering shear stress-strain relations. All off-diagonal terms are zero, including the Poisson coupling terms. The isotropic relation between the two moduli and Poisson's ratio is not imposed. Table 1 of the article lists constituent Poisson ratios of 0.20 for tungsten and 0.33 for aluminium; the constitutive law stated here describes the present implementation, not the constitutive matrix used in the authors' solid-element simulations.
 
 The physical model is specified in [models/geometry.yaml](../models/geometry.yaml).
 
@@ -156,7 +156,7 @@ done
 python3 tools/validate_murin2025_biaxial_bending.py
 ```
 
-The [validation script](../tools/validate_murin2025_biaxial_bending.py) reads the station report and comma-separated values (CSV) data from the above steps and generates validation.csv (`output/biaxial_bending/validation.csv`). Neither the stress recovery nor comparisons require solving again.
+The [validation script](../tools/validate_murin2025_biaxial_bending.py) reads the station report and comma-separated values (CSV) data from the above steps and generates `output/biaxial_bending/validation.csv`. The `comparison_kind` column distinguishes derived beam comparisons, beam stress comparisons, same-sample analytical comparisons, published reference values listed without an error, and diagnostics. The validation reads the existing numerical outputs without solving again.
 
 ## 5. Analytical reference
 
@@ -180,14 +180,17 @@ For nonzero reference extrema, the signed relative magnitude difference is $100(
 
 ## 6. Baseline numerical results
 
-### Table 2 - individual transverse displacement components
+### Table 2 - transverse displacement components
 
-| Reference | Published [mm] | Computed along y [mm] | Difference | Computed along z [mm] | Difference |
-|---|---:|---:|---:|---:|---:|
-| Murín et al. | 0.2743 | 0.2744768849 | +0.064486% | 0.2744810976 | +0.066022% |
-| ANSYS Solid 185 | 0.2740 | 0.2744768849 | +0.174046% | 0.2744810976 | +0.175583% |
+Table 2 reports the displacements for the two individual transverse loads. In the linear beam formulation, the reflection symmetries of the square section and the principle of superposition give the same individual reference displacement for each component under simultaneous loading.
 
-The relative difference between transverse components is 0.0015348%; centroidal axial tip displacement is approximately 1.07 × 10⁻¹⁰ mm. The small departure from exact symmetry is retained.
+| Derived beam reference [mm] | Computed along y [mm] | Difference | Computed along z [mm] | Difference |
+|---:|---:|---:|---:|---:|
+| 0.2743 | 0.2744768849 | +0.064486% | 0.2744810976 | +0.066022% |
+
+The reference is derived from Murín's individual-load beam-element result; it is not a directly published biaxial displacement. The published ANSYS Solid 185 individual-load terminal deflection is 0.2740 mm and is recorded separately, without a numerical error against the biaxial solution.
+
+The relative difference between the two computed transverse components is 0.0015348%; centroidal axial tip displacement is approximately 1.07 × 10⁻¹⁰ mm. These are internal symmetry diagnostics.
 
 ### Figure 10b - corner traces
 
@@ -221,7 +224,7 @@ The tensile reference follows the symmetry of the analytical compressive corner 
 
 Central antisymmetry is checked by adding the stress at opposite points (y,z) and (−y,−z). Interchange symmetry is checked by subtracting stresses at (y,z) and (z,y). Both checks use the actual sample coordinates.
 
-The interior-grid extrema differ by approximately +0.0095% in magnitude from the published ANSYS extrema of ±140.7 MPa. This is an extrema comparison across different samplings, not an external same-point field error.
+The article text on page 13 reports ANSYS Solid 185 section extrema of ±140.7 MPa; the colour scale in Figure 11b appears to indicate approximately ±140 MPa. The published extrema are recorded separately from the computed interior grid and perimeter. The same-point numerical comparison uses the analytical field.
 
 ### Perimeter stresses
 
@@ -229,13 +232,12 @@ The interior-grid extrema differ by approximately +0.0095% in magnitude from the
 
 The figure shows the interior field; perimeter extrema are evaluated separately in the tables below.
 
-| Station | Comparison | Reference [MPa] | Computed minimum [MPa] | Computed maximum [MPa] |
-|---|---|---:|---:|---:|
-| Clamp | Murín beam (symmetry for tension) | ±120 | −114.0350904 | +114.0351103 |
-| Midspan | ANSYS Solid 185 | ±140.7 | −141.8874248 | +141.8874259 |
-| Midspan | Exact beam at sampled perimeter extrema | ±142.222222 | −141.8874248 | +141.8874259 |
+| Station | Analytical extrema at sampled perimeter [MPa] | Computed minimum [MPa] | Computed maximum [MPa] |
+|---|---:|---:|---:|
+| Clamp | ±120 | −114.0350904 | +114.0351103 |
+| Midspan | ±142.222222 | −141.8874248 | +141.8874259 |
 
-For the midspan perimeter, the magnitude difference from the external solid-element extrema is +0.84394%; the difference from the exact beam extrema is −0.23540%.
+For the midspan perimeter, the magnitude difference from the exact beam extrema at the same sampled perimeter is −0.23540%. The solid-model section extrema are listed above as published values without an error.
 
 | Sampled perimeter | Relative discrete L2 error against beam theory | Maximum absolute error |
 |---|---:|---:|
@@ -246,6 +248,6 @@ The interior-grid extrema and physical perimeter extrema must not be interchange
 
 ## 7. Summary
 
-Both published biaxial stress figures have been generated from the same solved field. The numerical validation was executed successfully on the benchmark outputs. The two tip displacement components differ from the authors' Table 2 value by approximately 0.065%. The same-point middle-section stress comparison has a relative discrete error of 0.10572%; the perimeter extrema differ from the external solid-element values by 0.84394%.
+The two transverse tip components differ from the beam reference derived by symmetry and linear superposition by approximately 0.065%. The relative discrete stress difference on the middle-section interior grid is 0.10572%, and that on the sampled middle-section perimeter is 0.15089%, both against the analytical beam stress evaluated at the corresponding coordinates. The published solid-model extrema and the computed stress samples are reported separately.
 
-All output paths depend on the physical loading configuration rather than the numerical discretization. The tabulated baseline values document the reproduced run, while subsequent runs regenerate the validation data. No external solid analysis, digitization or modification of the published physical model is required.
+The revised validation script was executed on the existing baseline numerical exports, without a new structural solution. The same output paths are used when the numerical approximation is changed.

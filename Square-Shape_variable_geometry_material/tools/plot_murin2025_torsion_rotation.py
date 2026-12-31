@@ -67,10 +67,10 @@ def main():
     fig,ax = plt.subplots(figsize=(8,5))
     x = data[:,0]
     ax.plot(x,data[:,2],color="black",linestyle="--",label="Murín, Eq. (18)")
-    ax.plot(x,data[:,3],label="CSF-CUF - corner mean")
-    ax.plot(x,data[:,4],label="CSF-CUF - side midpoint mean")
-    ax.scatter([0.1],[0.00583],marker="o",facecolors="none",edgecolors="red",zorder=4,label="ANSYS - Table 2 (tip)")
-    ax.set(xlabel="x [m]",ylabel="Twist angle [rad]",title="Case 1 - torsion")
+    ax.plot(x,data[:,3],label="CSF-CUF - local corner mean")
+    ax.plot(x,data[:,4],label="CSF-CUF - local side-midpoint mean")
+    ax.scatter([0.1],[0.00583],marker="o",facecolors="none",edgecolors="red",zorder=4,label="ANSYS - published tip twist (Table 2)")
+    ax.set(xlabel="x [m]",ylabel="Angle [rad]",title="Beam twist and local rotation measures")
     ax.ticklabel_format(axis="y",style="sci",scilimits=(0,0))
     ax.grid(alpha=.25)
     ax.legend()
@@ -79,15 +79,15 @@ def main():
     plt.close(fig)
     with (out/"table2_rotation.csv").open("w",newline="") as f:
         w=csv.writer(f)
-        w.writerow(["quantity","reference","published_rad","computed_rad","relative_error_pct"])
-        for label,i in (("Corner mean",3),("Side midpoint mean",4)):
+        w.writerow(["quantity","reference","published_rad","computed_rad",
+                    "relative_error_pct","comparison_kind"])
+        for ref,r in (("Murín, Table 2",0.00591),("ANSYS, Table 2",0.00583)):
+            w.writerow(["Published terminal twist",ref,r,None,None,"published_reference_only"])
+            print(f"{ref:18s}: {r:.10g} rad [published reference]")
+        for label,i in (("Local corner mean",3),("Local side-midpoint mean",4)):
             v=data[-1,i]
-            for ref,r in (("Murín, Table 2",0.00591),("ANSYS, Table 2",0.00583)):
-                err=100*(v/r-1)
-                w.writerow([label,ref,r,v,err])
-                print(f"{label:20s} {ref:18s}: {v:.10g} rad ({err:+.6f}%)")
-    for label,i in (("Corner mean",3),("Side midpoint mean",4)):
-        print(f"{label:20s} relative discrete L2 error vs Eq. (18): {100*np.linalg.norm(data[:,i]-data[:,2])/np.linalg.norm(data[:,2]):.6f}%")
+            w.writerow([label,None,None,v,None,"diagnostic"])
+            print(f"{label:25s}: {v:.10g} rad [local rotation]")
     print(f"Stations: {len(data)}")
     print(f"Outputs: {out}")
 

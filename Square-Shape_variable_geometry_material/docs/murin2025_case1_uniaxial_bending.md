@@ -18,7 +18,7 @@ The scope of this document is restricted to the following published results:
 | Figure 11a | 12 | Normal stress map at the middle section |
 | Numerical values in the text | 13 | Bending stress and comparison with the solid finite-element solution |
 
-The other load configurations and other material distributions are outside the scope of this document. The published curves are not digitized: the displacement comparison uses the reported terminal values, while the stress field is also compared directly with the analytical expression given in the paper.
+The displacement comparison uses the published generalized beam terminal deflection. The stress field is compared directly with the analytical expression at the corresponding physical coordinates. Solid-model results are recorded as published values separately from the computed field.
 
 ## 2. Physical model
 
@@ -52,7 +52,7 @@ $$
 | Midpoint, x = 0.05 m | 7.5 | 274.5 | 113 |
 | Free end, x = 0.1 m | 5.0 | 69 | 26 |
 
-The material is isotropic at each station. The independently prescribed moduli determine the local Poisson ratio by $\nu(x)=E(x)/(2G(x))-1$; it is not prescribed as a constant.
+The longitudinal laws of Young's modulus $E(x)$ and shear modulus $G(x)$ are taken directly from Murín et al. (2025), pp. 10-11. The CSF model used in this benchmark adopts an uncoupled two-modulus elastic constitutive law. No Poisson coefficient is specified in the input. The six-component constitutive matrix is diagonal, with entries `diag(E, E, E, G, G, G)`: Young's modulus governs the three normal stress-strain relations and the shear modulus governs the three engineering shear stress-strain relations. All off-diagonal terms are zero, including the Poisson coupling terms. The isotropic relation between the two moduli and Poisson's ratio is not imposed. Table 1 of the article lists constituent Poisson ratios of 0.20 for tungsten and 0.33 for aluminium; the constitutive law stated here describes the present implementation, not the constitutive matrix used in the authors' solid-element simulations.
 
 | Young's modulus | Shear modulus |
 |---|---|
@@ -207,7 +207,7 @@ Run the benchmark-specific validation script from the same directory:
 python3 tools/validate_murin2025_bending.py
 ```
 
-The script reads the numerical exports from Steps 2-5. It does not digitize the published curves or recalculate the structural solution. The script [validate_murin2025_bending.py](../tools/validate_murin2025_bending.py) writes the complete comparison table: `output/bending/validation.csv` in comma-separated values (CSV) format.
+The script reads the numerical exports from Steps 2-5 without recalculating the structural solution. The [validation script](../tools/validate_murin2025_bending.py) writes `output/bending/validation.csv` in comma-separated values (CSV) format. Its `comparison_kind` column distinguishes beam and analytical comparisons, published reference values listed without an error, and local or symmetry diagnostics.
 
 ## 5. Numerical validation results
 
@@ -217,12 +217,13 @@ The script reads the numerical exports from Steps 2-5. It does not digitize the 
 
 Free-end transverse displacement, compared with the bending column of Table 2 on page 10:
 
-| Published reference | Reference [mm] | CSF-CUF [mm] | Relative magnitude difference |
+| Beam reference | Reference [mm] | CSF-CUF [mm] | Relative magnitude difference |
 |---|---:|---:|---:|
-| Murín et al. beam element | 0.274300 | 0.274477970 | +0.0649% |
-| ANSYS Solid 185 | 0.274000 | 0.274477970 | +0.1744% |
+| Murín et al. beam element | 0.274300 | 0.274476874 | +0.064482% |
 
-The Figure 8b curve has been reproduced; no quantitative full-curve error against the published curves is claimed.
+The published ANSYS Solid 185 terminal deflection is 0.274000 mm. It is listed separately because the solid-model end load is distributed and the displacement extraction is not specified.
+
+The figure above shows the computed centroidal deflection along the beam. The numerical comparison with the published beam-element displacement uses its terminal value.
 
 ### Analytical bending stress reference
 
@@ -260,13 +261,13 @@ The published values on page 13 are compared with the two compressive vertex tra
 
 | Quantity | Paper | Vertex 1 | Vertex 2 |
 |---|---:|---:|---:|
-| Stress at clamp [MPa] | −60.000 | −57.017007 | −57.017118 |
-| Stress at x = 50 mm [MPa] | −71.100 | −70.943623 | −70.943602 |
-| Minimum sampled stress [MPa] | −71.100 | −70.945131 | −70.945111 |
+| Stress at clamp [MPa] | −60.000 | −57.016464 | −57.016469 |
+| Stress at x = 50 mm [MPa] | −71.100 | −70.943338 | −70.943335 |
+| Minimum sampled stress [MPa] | −71.100 | −70.944852 | −70.944849 |
 | Position of minimum [mm] | 50.0 | 49.5 | 49.5 |
-| Stress at free tip [MPa] | 0 (analytical) | +1.336734 | +1.336733 |
-| Relative discrete L2 error, 201 stations [%] | - | 0.701613 | 0.701577 |
-| Maximum absolute error against analytical curve [MPa] | - | 2.982993 | 2.982882 |
+| Stress at free tip [MPa] | 0 (analytical) | +1.336740 | +1.336741 |
+| Relative discrete L2 error, 201 stations [%] | - | 0.701831 | 0.701829 |
+| Maximum absolute error against analytical curve [MPa] | - | 2.983536 | 2.983531 |
 
 The relative magnitude differences at the clamp and midpoint are approximately −4.97% and −0.22%, respectively. The largest differences are at the ends. The computed tip stress is not exactly zero, and this residual is retained in the comparison. The boundary conditions, local end-load representation and finite kinematic approximation can affect these stresses; their individual contributions have not been isolated.
 
@@ -278,28 +279,27 @@ All 14,400 interior samples are compared with the analytical formula at their ac
 
 | Quantity | Analytical | CSF-CUF |
 |---|---:|---:|
-| Minimum interior stress [MPa] | −70.518519 | −70.602478 |
-| Maximum interior stress [MPa] | +70.518519 | +70.602492 |
-| Relative discrete L2 error [%] | - | 0.105717 |
-| Maximum absolute stress error [MPa] | - | 0.161962 |
-| Maximum antisymmetry residual [MPa] | 0 | 0.000027705 |
+| Minimum interior stress [MPa] | −70.518519 | −70.602211 |
+| Maximum interior stress [MPa] | +70.518519 | +70.602208 |
+| Relative discrete L2 error [%] | - | 0.105715 |
+| Maximum absolute stress error [MPa] | - | 0.162228 |
+| Maximum antisymmetry residual [MPa] | 0 | 0.000007356 |
 
 The antisymmetry residual is the maximum absolute value of the sum of the stresses at mirrored positions (y,z) and (−y,z). The nearly antisymmetric distribution is consistent with the purely transverse load and the symmetric section.
 
-### Perimeter extrema and external solid-element reference
+### Perimeter extrema and published solid-element values
 
-The reference in the text on page 13 for uniaxial bending at the middle section is ±70.97 MPa, obtained with ANSYS Solid 185 elements.
+| Station | Computed perimeter minimum [MPa] | Computed perimeter maximum [MPa] |
+|---|---:|---:|
+| Clamp | −61.505754 | +61.505759 |
+| Middle section | −71.195524 | +71.195521 |
 
-| Quantity | Published reference [MPa] | CSF-CUF [MPa] | Relative magnitude difference |
-|---|---:|---:|---:|
-| Maximum sampled perimeter tension, x = 0.05 m | +70.970 | +71.195808 | +0.3182% |
-| Minimum sampled perimeter stress, x = 0.05 m | −70.970 | −71.195794 | +0.3182% |
-| Minimum sampled perimeter stress, x = 0 (supplementary comparison with authors' beam value) | −60.000 | −61.506392 | +2.5107% |
+The clamped-end perimeter extremum is distinct from the vertex results in Figure 10a. The middle-section extrema above are obtained from physical perimeter samples.
 
-The clamped-end perimeter extremum is not the vertex result plotted in Figure 10a. It is included separately as a supplementary comparison and must not replace the vertex-trace comparison.
+The text on page 13 reports ANSYS Solid 185 section extrema of ±70.97 MPa at the middle section; the colour scale of Figure 11a appears to indicate approximately ±70.2 MPa. The printed values are recorded separately from the perimeter and interior-grid samples. The percentage comparison of the stress field is evaluated only against the analytical expression at the actual sample coordinates.
 
 ## 6. Summary
 
-All results within the specified scope have been computed using a single geometrically and materially varying CSF member, one nine-node transverse Lagrange expansion and one twentieth-order longitudinal finite element. The free-end displacement differs from the published beam-element value by 0.0649% and from the external solid-element value by 0.1744%. The middle-section perimeter stress extrema differ from the solid-element magnitudes by approximately 0.3182%; the same-point interior-map stress comparison against the analytical beam expression has a relative discrete norm error of 0.1057%.
+The free-end transverse displacement differs from the published beam-element value by 0.064482%. The relative discrete stress differences against the analytical beam expression are 0.701831% and 0.701829% along the two compressive vertex traces and 0.105715% on the middle-section interior grid. The perimeter stress extrema are documented separately from the published solid-model extrema.
 
-The complete validation script was executed successfully on the benchmark outputs, including both perimeter stations. Local end stress discrepancies and the different end-load distribution in the external solid model are explicitly retained. The published displacement and stress curves have not been digitized, and no full-curve error against the external solid-element results is asserted.
+The baseline values above are from the existing final numerical exports. The revised validation script was executed on those exports, without a new structural solution.

@@ -37,20 +37,26 @@ def main():
     out = root/"output"/"bending"/"validation.csv"
     results = []
 
-    def add(source, quantity, unit, value, ref=None, reference="", notes=""):
-        value = float(value)
+    def add(source, quantity, unit, value=None, ref=None, reference="", notes="", *, kind=None):
+        value = None if value is None else float(value)
+        if kind is None:
+            kind = "beam_comparison" if ref is not None else "diagnostic"
+        if kind == "published_reference_only" and value is not None:
+            raise ValueError("A published-only value cannot have a computed counterpart")
+        comparable = value is not None and ref is not None and kind != "diagnostic"
         results.append(dict(source=source, quantity=quantity, unit=unit,
                             reference=reference, published_or_analytical=ref,
-                            computed=value, absolute_error=None if ref is None else abs(value-ref),
-                            relative_magnitude_error_pct=None if ref is None or ref == 0 else
-                            100*(abs(value)/abs(ref)-1), notes=notes))
+                            computed=value, absolute_error=abs(value-ref) if comparable else None,
+                            relative_magnitude_error_pct=100*(abs(value)/abs(ref)-1)
+                            if comparable and ref != 0 else None, notes=notes,
+                            comparison_kind=kind))
 
     def error_metrics(source, label, values, reference):
         delta = values-reference
         add(source, label+" relative L2 error", "%", 100*np.linalg.norm(delta)/np.linalg.norm(reference),
-            reference="Paper p. 13, exact square section")
+            reference="Paper p. 13, exact square section", kind="analytical_comparison")
         add(source, label+" maximum absolute error", "MPa", np.max(np.abs(delta)),
-            reference="Paper p. 13, exact square section")
+            reference="Paper p. 13, exact square section", kind="analytical_comparison")
 
     r = read_samples(root/"output/bending/fig8b"/CASE/"longitudinal_line_y_0.0_z_0.0"/
                      "sampled_longitudinal_line_fields.csv")
@@ -58,7 +64,9 @@ def main():
     assert len(r)==201 and np.allclose(x,np.linspace(0,L,201))
     assert np.allclose(column(r,"y"),0) and np.allclose(column(r,"z"),0)
     add("Table 2 / Fig. 8b", "Tip transverse displacement", "mm", u[-1], 0.2743, "Murin, Table 2 p. 10")
-    add("Table 2 / Fig. 8b", "Tip transverse displacement", "mm", u[-1], 0.2740, "ANSYS, Table 2 p. 10")
+    add("Table 2 / Fig. 8b", "Published solid-model terminal deflection", "mm",
+        ref=0.2740, reference="ANSYS, Table 2 p. 10", kind="published_reference_only",
+        notes="Distributed end load; external displacement extraction is not specified.")
 
     r = read_samples(root/"output/bending/fig10a"/CASE/"figure_csv/sigma_xx_along_boundary.csv")
     for vertex in (1,2):
@@ -83,8 +91,8 @@ def main():
     assert len(r)==120*120 and np.allclose(x,0.05)
     ref = stress_reference(x,y)
     source = "Fig. 11a interior grid"
-    add(source,"Minimum interior cell stress","MPa",min(s),min(ref),"Paper formula, same sampled coordinates")
-    add(source,"Maximum interior cell stress","MPa",max(s),max(ref),"Paper formula, same sampled coordinates")
+    add(source,"Minimum interior cell stress","MPa",min(s),min(ref),"Paper formula, same sampled coordinates", kind="analytical_comparison")
+    add(source,"Maximum interior cell stress","MPa",max(s),max(ref),"Paper formula, same sampled coordinates", kind="analytical_comparison")
     error_metrics(source,"All 14400 interior samples",s,ref)
     # Pair points with reflected y and unchanged z. Sorting avoids reliance
     # on the traversal order of the file.
@@ -103,12 +111,17 @@ def main():
             assert np.allclose(column(r,"x"),station)
             s=column(r,"sigma_xx")/1e6
             label=f"Perimeter at x={station:g} m"
-            if station==0:
-                add(label,"Minimum sampled compressive stress","MPa",min(s),-60.0,"Murin, p. 13",
-                    "Supplementary: full perimeter extremum, not the vertex trace of Fig. 10a")
-            else:
-                add(label,"Minimum sampled compressive stress","MPa",min(s),-70.97,"ANSYS, p. 13 / Fig. 11a")
-                add(label,"Maximum sampled tensile stress","MPa",max(s),70.97,"ANSYS, p. 13 / Fig. 11a")
+            add(label,"Minimum sampled compressive stress","MPa",min(s),
+                notes="Perimeter extremum, not the vertex trace of Fig. 10a")
+            add(label,"Maximum sampled tensile stress","MPa",max(s),
+                notes="Computed perimeter extremum")
+            if station==0.05:
+                add(label, "Published solid-model minimum stress", "MPa",
+                    ref=-70.97, reference="ANSYS, p. 13 / Fig. 11a",
+                    kind="published_reference_only", notes="Section extremum; different sampling.")
+                add(label, "Published solid-model maximum stress", "MPa",
+                    ref=70.97, reference="ANSYS, p. 13 / Fig. 11a",
+                    kind="published_reference_only", notes="Section extremum; different sampling.")
     else:
         print("Perimeter validation explicitly skipped (--figures-only).")
 
@@ -117,7 +130,8 @@ def main():
         writer=csv.DictWriter(stream,fieldnames=list(results[0]))
         writer.writeheader(); writer.writerows(results)
     for r in results:
-        print(f"{r['source']:28s} {r['quantity']:33s} {r['computed']: .9g} {r['unit']}")
+        value = r["computed"] if r["computed"] is not None else r["published_or_analytical"]
+        print(f"{r['source']:28s} {r['quantity']:33s} {value: .9g} {r['unit']} [{r['comparison_kind']}]")
     print(f"Written: {out}")
 
 if __name__=="__main__":

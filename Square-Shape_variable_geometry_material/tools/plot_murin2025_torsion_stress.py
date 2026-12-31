@@ -74,20 +74,24 @@ def main():
     ax.plot(x,d[:,1],"k--",label="Murín - beam solution")
     ax.plot(x,d[:,2],label="CSF-CUF - mean |τxy| at side midpoints")
     ax.fill_between(x,d[:,3],d[:,4],alpha=.2,label="CSF-CUF - sampled range")
-    ax.scatter([.05,.08],[11.3,22.3],facecolors="none",edgecolors="red",zorder=4,label="ANSYS - Fig. 12/13")
+    ax.scatter([.05,.08],[11.3,22.3],facecolors="none",edgecolors="red",zorder=4,label="ANSYS - published section maxima")
     ax.set(xlabel="x [m]",ylabel="Shear stress magnitude [MPa]",title="Case 1 - torsion, Fig. 12")
     ax.grid(alpha=.25);ax.legend();fig.tight_layout()
     fig.savefig(out/"fig12_shear.png",dpi=220);plt.close(fig)
     with (out/"fig12_comparison.csv").open("w",newline="") as f:
         w=csv.writer(f)
-        w.writerow(["reference","x_m","published_MPa","computed_mean_MPa","computed_min_MPa","computed_max_MPa","relative_error_pct"])
+        w.writerow(["reference","x_m","published_MPa","computed_mean_MPa","computed_min_MPa","computed_max_MPa","relative_error_pct","comparison_kind"])
         for src,refs in PUBLISHED.items():
             for pos,ref in refs.items():
                 j=np.argmin(abs(x-pos))
                 if not np.isclose(x[j],pos,rtol=0,atol=1e-10):
                     raise ValueError(f"Missing station {pos}")
+                if src.startswith("ANSYS"):
+                    w.writerow([src,pos,ref,None,None,None,None,"published_reference_only"])
+                    print(f"{src:22s} x={pos:.3f} m: {ref:.6f} MPa [published section maximum]")
+                    continue
                 v=d[j,2];err=100*(v/ref-1)
-                w.writerow([src,pos,ref,v,d[j,3],d[j,4],err])
+                w.writerow([src,pos,ref,v,d[j,3],d[j,4],err,"beam_comparison"])
                 print(f"{src:22s} x={pos:.3f} m: {v:.6f} MPa ({err:+.4f}%), range [{d[j,3]:.6f}, {d[j,4]:.6f}]")
     print("Stations:",len(x))
     print("Polygon-side samples per side:",np.unique(d[:,16:20]).astype(int))

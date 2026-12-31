@@ -13,7 +13,7 @@ FGM means functionally graded material. Case 1 has a linearly tapered square sec
 | Figure 9 | 11 | Longitudinal normal stress |
 | Numerical values in the text | 13 | Normal stress at four stations and two external solid-element values |
 
-The scope is axial tension only. Three supplementary plots document the local response of the concentrated end load. Published curves are not digitized: comparisons use the printed numerical data and the independent analytical beam expressions.
+The scope is axial tension only. The section-average quantities are used for comparison with the beam formulation. Supplementary centroidal traces and free-end maps document the local response of the concentrated end load. Published numerical values and the independently reconstructed analytical references are distinguished.
 
 ## 2. Physical model
 
@@ -47,7 +47,7 @@ $$
 | Midpoint, x = 0.05 m | 7.5 | 274.5 | 113 |
 | Free end, x = 0.1 m | 5.0 | 69 | 26 |
 
-The material is isotropic at each station. The independently prescribed moduli determine the local Poisson ratio by $\nu(x)=E(x)/(2G(x))-1$; it is not prescribed as a constant.
+The longitudinal laws of Young's modulus $E(x)$ and shear modulus $G(x)$ are taken directly from Murín et al. (2025), pp. 10-11. The CSF model used in this benchmark adopts an uncoupled two-modulus elastic constitutive law. No Poisson coefficient is specified in the input. The six-component constitutive matrix is diagonal, with entries `diag(E, E, E, G, G, G)`: Young's modulus governs the three normal stress-strain relations and the shear modulus governs the three engineering shear stress-strain relations. All off-diagonal terms are zero, including the Poisson coupling terms. The isotropic relation between the two moduli and Poisson's ratio is not imposed. Table 1 of the article lists constituent Poisson ratios of 0.20 for tungsten and 0.33 for aluminium; the constitutive law stated here describes the present implementation, not the constitutive matrix used in the authors' solid-element simulations.
 
 The physical model is specified in [models/geometry.yaml](../models/geometry.yaml).
 
@@ -63,7 +63,7 @@ The problem is defined in [problems/axial.yaml](../problems/axial.yaml), using [
 
 ### Coordinate conventions
 
-The geometry uses coordinates (X, Y, Z), with Z longitudinal; the solver uses (x, y, z), with x longitudinal. Their correspondence is (x, y, z) = (Z, X, Y). The displacement in the axial direction, denoted by $u_x$, corresponds to the elongation $u(x)$ in the paper.
+The geometry uses coordinates (X, Y, Z), with Z longitudinal; the solver uses (x, y, z), with x longitudinal. Their correspondence is (x, y, z) = (Z, X, Y). The displacement in the axial direction is denoted by $u_x$. Its section average is used as the counterpart of the generalized beam elongation $u(x)$ in the paper.
 
 ## 3. Numerical approximation
 
@@ -104,7 +104,7 @@ csf-cuf cases/axial.yaml
 - `output/axial/response_eq1.txt`
 - `output/axial/axial_eq1.cuf.npz`
 
-### Step 2 - Figure 8a: centroidal displacement (supplementary local-response trace)
+### Step 2 - Supplementary centroidal displacement and stress traces
 
 ```bash
 python3 -m csf.cuf.tools.plot_strain_stress_boundary_v10 \
@@ -156,7 +156,7 @@ Data: `output/axial/section_average/axial_section_average.csv`.
 python3 tools/validate_murin2025_axial.py
 ```
 
-The [validation script](../tools/validate_murin2025_axial.py) reads the numerical section-average and tip-map data and writes `output/axial/validation.csv`. It includes all axial numerical values published in Table 2 and on page 13, full sampled-curve comparisons against the analytical reference, axial equilibrium and supplementary tip-map statistics.
+The [validation script](../tools/validate_murin2025_axial.py) reads the section-average and tip-map data and writes `output/axial/validation.csv`. The `comparison_kind` column distinguishes beam and analytical comparisons, published solid-model comparisons, published reference values listed without an error, equilibrium checks and local diagnostics.
 
 ## 5. Analytical reference and validation
 
@@ -182,15 +182,16 @@ Here $dA$ denotes an infinitesimal cross-sectional area and the integration cove
 
 ![Section-average axial displacement](../img/axial/fig8a_mean_ux.png)
 
-| Reference | Axial tip displacement [mm] | Section mean difference | Center displacement difference |
+| Beam reference | Axial tip displacement [mm] | Computed section mean [mm] | Signed relative difference |
 |---|---:|---:|---:|
-| Murín et al., Table 2 | 0.001167000 | +0.5796% | +27.9937% |
-| ANSYS Solid 185, Table 2 | 0.001700000 | −30.9551% | −12.1361% |
-| Analytical beam reference | 0.001167282 | +0.5553% | +27.9628% |
-| Computed section mean | 0.001173764 | - | - |
-| Computed center | 0.001493686 | - | - |
+| Murín et al., Table 2 | 0.001167000 | 0.001173764 | +0.5796% |
+| Analytical beam reference | 0.001167282 | 0.001173764 | +0.5553% |
 
-The signed relative difference is 100 times the computed value minus the comparison value, divided by the absolute comparison value. The printed ANSYS value is retained exactly as published, even though Figure 8a visually ends near 1.2 × 10⁻⁶ m rather than 1.70 × 10⁻⁶ m. This apparent internal inconsistency is not resolved by the available source data. No corrected external value is assumed.
+The signed relative difference is 100 times the computed section mean minus the reference value, divided by the absolute reference value.
+
+The published solid-model terminal displacement is 0.001700000 mm (ANSYS Solid 185, Table 2). Figure 8a ends near 0.0012 mm, which is inconsistent with that printed value. The solid model also uses a distributed end load; its displacement extraction is not specified. The printed value is recorded separately, without a numerical error.
+
+The computed local centre displacement at the free end is 0.001493686 mm. It describes the local response to the point force. No published reference for this local displacement is given.
 
 ### Figure 9 and printed normal stress values
 
@@ -208,13 +209,13 @@ The signed relative difference is 100 times the computed value minus the compari
 | 50 | 1.77 | 1.778621 | +0.4871% |
 | 80 | 2.79 | 2.778160 | −0.4244% |
 
-### Full sampled-curve comparison
+### Supplementary centroidal traces and section-mean curve comparison
 
 | Centroidal displacement | Centroidal normal stress |
 |---|---|
 | ![Centroidal displacement](../img/axial/ux_along_line.png) | ![Centroidal normal stress](../img/axial/sigma_xx_along_line.png) |
 
-Let $q_i$ be a computed quantity and $r_i$ its analytical reference at sampled station $i$, with $n=201$ stations. The relative discrete Euclidean norm error (L2) is
+The centroidal traces above are local-response diagnostics. The quantitative curve comparison uses only the section-mean quantities. Let $q_i$ be a computed section average and $r_i$ its analytical beam reference at sampled station $i$, with $n=201$ stations. The relative discrete Euclidean norm error (L2) is
 
 $$
 e_{L2}=100\sqrt{\frac{\sum_{i=1}^{n}(q_i-r_i)^2}{\sum_{i=1}^{n}r_i^2}}\quad[\%].
@@ -223,7 +224,6 @@ $$
 | Quantity | Relative L2 error | Maximum absolute error |
 |---|---:|---:|
 | Section-mean axial displacement | 0.179276% | 0.000006482 mm |
-| Centroidal axial displacement | 7.426846% | 0.000326404 mm |
 | Section-mean normal stress | 0.044997% | 0.005184 MPa |
 
 The maximum sampled error of each quantity occurs at the free end. The minimum and maximum axial resultants over the 201 stations are 99.812852 N and 100.503379 N; the maximum deviation from the prescribed 100 N is 0.503379 N. These are discrete sampled comparisons, not continuous volume-integrated errors.
@@ -243,6 +243,6 @@ The grid means independently confirm the section-integrated values at the tip (0
 
 ## 6. Summary
 
-All axial-load numerical comparisons and both published axial response plots have been reconstructed within the stated scope. The section-average elongation agrees with the authors' Table 2 value to 0.58%; the two printed solid-element stress values agree within 0.49%. Full sampled-curve errors against the analytical expressions are 0.1793% for section-average displacement and 0.0450% for section-average stress. The local point-force effects and the printed ANSYS terminal-displacement discrepancy remain explicitly documented; external curves have not been digitized, and no full-curve error against them is claimed.
+The section-average axial displacement differs from the authors' Table 2 beam value by 0.58%. The section-mean normal stresses at the two interior stations differ from the uniform stresses reported for the solid-element model by less than 0.49%. Relative sampled-curve differences against the independently evaluated beam expressions are 0.1793% for section-average displacement and 0.0450% for section-average stress. The maximum deviation of the axial resultant from the applied force is 0.503379 N.
 
-The validation script has been executed on the supplied numerical outputs. The baseline numerical values above refer to the documented discretization; the workflow can be rerun with different longitudinal meshes and orders without modifying any paths.
+The local displacement and stress fields are documented separately. The revised validation script was executed on the existing baseline exports, without a new structural solution. The workflow can be repeated with different longitudinal meshes and orders using the same output paths.

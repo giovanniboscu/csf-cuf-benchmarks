@@ -39,23 +39,30 @@ def main():
     root = args.root
     result = []
 
-    def add(source, quantity, unit, value, ref=None, reference="", notes=""):
-        value = float(value)
+    def add(source, quantity, unit, value=None, ref=None, reference="", notes="", *, kind=None):
+        value = None if value is None else float(value)
+        if kind is None:
+            kind = "beam_comparison" if ref is not None else "diagnostic"
+        if kind == "published_reference_only" and value is not None:
+            raise ValueError("A published-only value cannot have a computed counterpart")
+        comparable = value is not None and ref is not None and kind != "diagnostic"
         result.append(dict(source=source, quantity=quantity, unit=unit,
-                           reference=reference, published_or_analytical=ref, computed=value,
-                           absolute_error=None if ref is None else abs(value-ref),
-                           relative_magnitude_error_pct=None if ref in (None, 0) else
-                           100*(abs(value)/abs(ref)-1), notes=notes))
-        print(f"{source:28s} {quantity:44s} {value: .10g} {unit}"
-              + (f"  (error {result[-1]['relative_magnitude_error_pct']:+.6f}%)"
-                 if result[-1]['relative_magnitude_error_pct'] is not None else ""))
+                           reference=reference, published_or_analytical=ref,
+                           computed=value, absolute_error=abs(value-ref) if comparable else None,
+                           relative_magnitude_error_pct=100*(abs(value)/abs(ref)-1)
+                           if comparable and ref != 0 else None, notes=notes, comparison_kind=kind))
+        shown = ref if value is None else value
+        error = result[-1]["relative_magnitude_error_pct"]
+        print(f"{source:28s} {quantity:44s} {shown: .10g} {unit}"
+              + (f"  (difference {error:+.6f}%)" if error is not None else "")
+              + f" [{kind}]")
 
     def metrics(source, s, ref):
         delta = s-ref
         add(source, "Relative discrete L2 error", "%", 100*np.linalg.norm(delta)/np.linalg.norm(ref),
-            reference="Exact analytical biaxial beam stress, same coordinates")
+            reference="Exact analytical biaxial beam stress, same coordinates", kind="analytical_comparison")
         add(source, "Maximum absolute error", "MPa", np.max(abs(delta)),
-            reference="Exact analytical biaxial beam stress, same coordinates")
+            reference="Exact analytical biaxial beam stress, same coordinates", kind="analytical_comparison")
 
     # The paper reports the two independent transverse load cases, which
     # are symmetry-equivalent. Linear superposition gives the same center
@@ -70,12 +77,16 @@ def main():
         raise ValueError("Expected one finite centroidal free-end response")
     _,_,_,ux,uy,uz = tip[0]
     for name,value in (("y",uy),("z",uz)):
-        for label,ref in (("Murín, Table 2",0.2743),("ANSYS, Table 2",0.2740)):
-            add(label, f"Tip displacement {name}", "mm", value*1000, ref,
-                notes="Individual transverse load, compared by symmetry and superposition")
-    add("Tip symmetry", "Absolute transverse component difference", "mm", abs(uy-uz)*1000, 0)
-    add("Tip symmetry", "Relative transverse component difference", "%", 100*abs(uy-uz)/((abs(uy)+abs(uz))/2), 0)
-    add("Tip symmetry", "Centroidal axial displacement", "mm", ux*1000, 0)
+        add("Beam superposition", f"Tip displacement {name}", "mm", value*1000, 0.2743,
+            reference="Derived from Murín Table 2, individual transverse loads",
+            notes="Symmetry and linear superposition; not a published biaxial displacement.",
+            kind="derived_beam_comparison")
+    add("ANSYS, Table 2", "Published individual-load terminal deflection", "mm",
+        ref=0.2740, reference="ANSYS, Table 2 p. 10", kind="published_reference_only",
+        notes="No directly published biaxial displacement or extraction procedure.")
+    add("Tip symmetry", "Absolute transverse component difference", "mm", abs(uy-uz)*1000, 0, kind="diagnostic")
+    add("Tip symmetry", "Relative transverse component difference", "%", 100*abs(uy-uz)/((abs(uy)+abs(uz))/2), 0, kind="diagnostic")
+    add("Tip symmetry", "Centroidal axial displacement", "mm", ux*1000, 0, kind="diagnostic")
 
     r = samples(root/"fig10b"/STEM/"figure_csv/sigma_xx_along_boundary.csv")
     ids = sorted({int(a["vertex_index"]) for a in r})
@@ -122,11 +133,14 @@ def main():
         raise ValueError("Expected 14,400 interior midspan samples")
     ref = stress(x,y,z)
     source="Fig. 11b interior grid"
-    for label,value,exact,published in (("Minimum",min(s),min(ref),-140.7),
-                                         ("Maximum",max(s),max(ref),140.7)):
-        add(source,label+" interior stress","MPa",value,exact,"Exact same-point analytical reference")
-        add(source,label+" interior stress vs published extremum","MPa",value,published,
-            "ANSYS p. 13 / Fig. 11b","Different sampling; not a same-point external comparison")
+    for label,value,exact in (("Minimum",min(s),min(ref)),
+                              ("Maximum",max(s),max(ref))):
+        add(source,label+" interior stress","MPa",value,exact,
+            "Exact analytical reference on the same sampled grid", kind="analytical_comparison")
+    for label, published in (("minimum", -140.7), ("maximum", 140.7)):
+        add(source, "Published solid-model "+label+" stress", "MPa",
+            ref=published, reference="ANSYS p. 13 / Fig. 11b",
+            kind="published_reference_only", notes="Section extrema; external sampling is not available.")
     metrics(source,s,ref)
     coords=np.round(np.column_stack((y,z)),12)
     index={tuple(p):i for i,p in enumerate(coords)}
@@ -134,9 +148,9 @@ def main():
         raise ValueError("Duplicate map sample coordinate")
     mirrored=np.array([index[(-a,-b)] for a,b in coords])
     swapped=np.array([index[(b,a)] for a,b in coords])
-    add(source,"Maximum central antisymmetry residual","MPa",max(abs(s+s[mirrored])),0)
-    add(source,"Maximum y-z interchange residual","MPa",max(abs(s-s[swapped])),0)
-    add(source,"Mean interior stress","MPa",np.mean(s),0)
+    add(source,"Maximum central antisymmetry residual","MPa",max(abs(s+s[mirrored])),0, kind="diagnostic")
+    add(source,"Maximum y-z interchange residual","MPa",max(abs(s-s[swapped])),0, kind="diagnostic")
+    add(source,"Mean interior stress","MPa",np.mean(s),0, kind="diagnostic")
 
     for station,tag in ((0.0,"0"),(0.05,"0p05")):
         r=samples(root/"perimeters"/STEM/f"transverse_x_{tag}/perimeter/boundary/sampled_perimeter_fields.csv")
@@ -144,14 +158,12 @@ def main():
         if not np.allclose(x,station):
             raise ValueError("Incorrect perimeter station")
         source=f"Perimeter at x={station:g} m"
-        # Compare actual sampled perimeter, not the interior grid, to the
-        # corresponding published extrema. Also compare same-point theory.
+        # Exact analytical stress is evaluated on the same perimeter samples.
+        # Solid-model extrema are reported separately above, without an error.
         ref=stress(x,y,z)
-        for label,value,exact,sign in (("Minimum",min(s),min(ref),-1),("Maximum",max(s),max(ref),1)):
-            add(source,label+" sampled stress","MPa",value,sign*(120. if station==0 else 140.7),
-                "Murín p. 13 (symmetry for tension)" if station==0 else "ANSYS p. 13 / Fig. 11b")
+        for label,value,exact in (("Minimum",min(s),min(ref)),("Maximum",max(s),max(ref))):
             add(source,label+" sampled stress vs exact beam","MPa",value,exact,
-                "Exact analytical reference at sampled perimeter points")
+                "Exact analytical reference at sampled perimeter points", kind="analytical_comparison")
         metrics(source,s,ref)
 
     output=root/"validation.csv"
