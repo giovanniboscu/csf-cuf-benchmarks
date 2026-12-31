@@ -100,6 +100,20 @@ The number of physical CSF domains remains unchanged throughout the entire bench
 
 ## Numerical approximation
 
+Before introducing the numerical approximations adopted in this
+benchmark, the following guide explains the CSF-CUF workflow,
+the configuration hierarchy and the relevant software documentation:
+
+**[Introduction to the CSF-CUF workflow](docs/CSF_CUF_introduction.md)**
+
+The physical problems and numerical configurations are documented
+individually for each benchmark model:
+
+- [PC - Problem and case configuration](docs/CSF_CUF_PC.md)
+- [PV - Problem and case configuration](docs/CSF_CUF_PV.md)
+- [TV - Problem and case configuration](docs/CSF_CUF_TV.md)
+
+
 The transverse displacement approximation is based on scaled Maclaurin expansions:
 
 - Order N18 for bending.
