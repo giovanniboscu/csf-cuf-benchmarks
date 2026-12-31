@@ -1,9 +1,25 @@
+# PHYSICAL PROBLEM | Tapered Variable: longitudinal variation of geometry and material properties.
+# This file associates the bending loading and support conditions with the physical model.
+# The numerical approximation is configured separately in a case file.
 model:
+  # Path to the Continuous Section Field (CSF) geometry and material model.
+  # The path is relative to this problem file and is shared by all numerical cases for this problem.
   csf_yaml: ../models/double_t_TV.yaml
  
+# LOADING AND BOUNDARY CONDITIONS | the selected problem adapter interprets these parameters.
+# Both transverse displacements are constrained at the supported ends.
+# Axial translation is removed by a mean axial displacement condition, not by an axial clamp.
 problem:
+  # Select the surface half-wave loading problem with transverse end supports.
+  # The corresponding case selects the adapter that assembles the load and constraints.
   type: surface_halfwave_transverse_supported
+  # Physical surfaces carrying the distributed traction.
+  # Each surface is identified by its section polygon and starting edge vertex.
   surfaces:
+    # Name of the physical polygon that contains the loaded edge.
     - polygon_name: bottom_flange
+      # Identifier of the starting vertex of the selected polygon edge.
       edge_start_point_id: 0
+  # Peak longitudinal half-wave traction in newtons per square millimetre.
+  # The negative sign denotes the negative solver transverse z direction.
   amplitude: -1.0

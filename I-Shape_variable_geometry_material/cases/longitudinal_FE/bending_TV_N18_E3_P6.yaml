@@ -1,29 +1,63 @@
+# NUMERICAL CASE | Tapered Variable: longitudinal variation of geometry and material properties.
+# The case selects a numerical displacement approximation for the bending problem.
+# It references the physical problem without redefining geometry, materials, loads or supports.
 case:
+  # Case identifier used to distinguish this numerical configuration.
   name: bending_TV_N18_E3_P6
 
+# PHYSICAL PROBLEM | read the separate problem configuration and select its implementation.
 problem:
+  # Path to the problem file, relative to the location of this case file.
   yaml: ../../problem/bending_TV.yaml
+  # Python module implementing the physical bending loads and boundary constraints.
+  # The adapter evaluates their contribution using the selected displacement basis.
   adapter: csf.cuf.adapters.problem.surface_halfwave_transverse_supported
 
+# TRANSVERSE APPROXIMATION | Carrera Unified Formulation (CUF).
+# Defines how the displacement varies within each cross-section.
 cuf:
+  # Scaled Maclaurin polynomial expansion over the cross-section.
+  # The same transverse basis is retained across the benchmark sequence.
   basis: scaled_maclaurin
+  # Transverse expansion order; independent of the longitudinal mesh.
   order: 18
 
+# LONGITUDINAL APPROXIMATION | variation of the displacement amplitudes along the beam axis.
+# The element count below does not change the three physical section domains.
 longitudinal:
+  # Use a finite element representation along the longitudinal coordinate.
   method: finite_element
+  # Number of longitudinal finite elements in this case.
   elements: 3
+  # Lagrange polynomial interpolation of the displacement amplitudes along each element.
   basis: lagrange
+  # Polynomial degree of the longitudinal Lagrange interpolation.
   order: 6
+  # Requested Gauss integration order along the longitudinal coordinate.
+  # The effective quadrature may be adjusted by the solver according to the numerical basis and material law.
   gauss_order: 30
+  # Maximum longitudinal material polynomial degree supplied to the integration procedure.
+  # This setting is not a replacement for the material laws in the physical model file.
   material_polynomial_degree: 3
+# CROSS-SECTIONAL INTEGRATION | evaluate sectional contributions over the physical polygons.
 section_integration:
+  # Use fixed polygon Gauss quadrature.
   method: fixed_gauss_polygon
+  # Requested integration order for the cross-sectional quadrature.
   gauss_order: 6
 
+# ALGEBRAIC SOLVER | settings for the assembled numerical system.
 solver:
+  # Numerical scaling of the assembled system; it does not change the physical model
+  # or normalize the reported physical displacements.
   equilibration:
+    # Scalar setting: one equilibration iteration without sweep mode.
+    # The resulting report/checkpoint has no equilibration suffix.
     iterations: 1
 
+# POST-PROCESSING | select the output implementation and destination.
 output:
+  # Evaluate and report the physical displacement field using the displacement output adapter.
   adapter: csf.cuf.adapters.output.displacement_post
+  # Output directory relative to this numerical case file.
   directory: ../../output/TV/longitudinal_FE/bending_N18_E3_P6
