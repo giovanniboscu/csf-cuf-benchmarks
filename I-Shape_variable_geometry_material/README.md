@@ -32,7 +32,6 @@ Three configurations are considered, progressively introducing material and geom
 
 Each configuration is investigated under bending and torsional loading.
 
-The benchmark sequence progressively extends the original physical problem:
 The benchmark sequence progressively extends the original physical problem.
 
 ### PC - Prismatic constant material
@@ -42,12 +41,16 @@ Carrera and Giunta (2010).
 
 <img src="img/model_PC.webp" alt="Prismatic constant-material model" width="100%">
 
+**[PC - Detailed physical model characterization](docs/CSF_actions_PC.md)**
+
 ### PV - Prismatic variable material
 
 Preserves the original cross-sectional geometry while introducing
 continuously varying material properties.
 
 <img src="img/model_PV.webp" alt="Prismatic variable-material model" width="100%">
+
+**[PV - Detailed physical model characterization](docs/CSF_actions_PV.md)**
 
 ### TV - Tapered variable material
 
@@ -56,8 +59,16 @@ introducing a continuously varying cross-sectional geometry.
 
 <img src="img/model_TV.webp" alt="Tapered variable-material model" width="100%">
 
+**[TV - Detailed physical model characterization](docs/CSF_actions_TV.md)**
+
+Each characterization page provides the model configuration,
+reproduction commands, material distributions, sectional properties,
+cross-sectional plots and complete numerical reports generated
+directly by `csf-actions`, independently of the structural solver.
+
 The number of physical CSF domains remains unchanged throughout
 the entire benchmark sequence.
+
 
 ## Loads and boundary conditions
 
