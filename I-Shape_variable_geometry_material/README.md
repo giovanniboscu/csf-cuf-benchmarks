@@ -33,10 +33,55 @@ Three configurations are considered, progressively introducing material and geom
 Each configuration is investigated under bending and torsional loading.
 
 The benchmark sequence progressively extends the original physical problem:
+The benchmark sequence progressively extends the original physical problem.
 
-1. **PC:** reproduces the prismatic constant-material configuration investigated by Carrera and Giunta (2010).
-2. **PV:** preserves the original cross-sectional geometry while introducing continuously varying material properties.
-3. **TV:** preserves the material variation introduced in PV while additionally introducing a continuously varying cross-sectional geometry.
+### PC - Prismatic constant material
+
+Reproduces the prismatic constant-material configuration investigated by
+Carrera and Giunta (2010).
+
+<img src="img/model_PC.webp" alt="Prismatic constant-material model" width="100%">
+
+### PV - Prismatic variable material
+
+Preserves the original cross-sectional geometry while introducing
+continuously varying material properties.
+
+<img src="img/model_PV.webp" alt="Prismatic variable-material model" width="100%">
+
+### TV - Tapered variable material
+
+Preserves the material variation introduced in PV while additionally
+introducing a continuously varying cross-sectional geometry.
+
+<img src="img/model_TV.webp" alt="Tapered variable-material model" width="100%">
+
+The number of physical CSF domains remains unchanged throughout
+the entire benchmark sequence.
+
+## Loads and boundary conditions
+
+### Bending
+
+A longitudinal half-wave surface load acts on the exterior surface
+of the bottom flange, with a peak traction magnitude of 1 N/mm².
+
+<img src="img/static_bending.webp" alt="Bending loading and boundary conditions" width="100%">
+
+### Torsion
+
+Two oppositely directed longitudinal half-wave line loads act along
+diagonally opposite flange edges, with a peak intensity of 1 N/mm
+per unit longitudinal coordinate.
+
+<img src="img/static_torsion.webp" alt="Torsion loading and boundary conditions" width="100%">
+
+Both loading conditions use the same transverse end constraints.
+Axial displacement and end warping remain unconstrained, except
+for the condition that removes rigid axial translation.
+
+The same physical loading and boundary conditions are retained
+for all three benchmark configurations.
 
 The number of physical CSF domains remains unchanged throughout the entire benchmark sequence.
 
