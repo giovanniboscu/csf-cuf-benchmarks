@@ -232,7 +232,7 @@ Open [combined.py](examples/adapters/combined.py). Instead of duplicating the pr
 
 A Python path passed to the combined module's internal loader is built from `Path(__file__).resolve().parent`, the directory containing the module itself. Thus it does not depend on running Python from a particular working directory.
 
-Form B described in the [previous chapter](03_existing_adapters.md#form-b--two-modules-both-selected-in-the-case-file) also accepts local Python file paths, but passes the **same** problem type/options to both factories. The teaching pair deliberately follows the independent-options Form C. It would be an error merely to move its references to Form B without adapting both factories.
+Form B described in the [previous chapter](03_existing_adapters.md#form-b---two-modules-both-selected-in-the-case-file) also accepts local Python file paths, but passes the **same** problem type/options to both factories. The teaching pair deliberately follows the independent-options Form C. It would be an error merely to move its references to Form B without adapting both factories.
 
 ## 4.6 Extending from a point force to another physical law
 
