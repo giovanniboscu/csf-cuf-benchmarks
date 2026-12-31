@@ -80,18 +80,18 @@ with elastic properties varying continuously along the
 longitudinal axis from tungsten at the clamped end to
 aluminium at the free end.
 
-The material is locally isotropic but longitudinally
-non-homogeneous. At each longitudinal position, the material
-properties are uniform over the entire cross-section.
+The material is longitudinally non-homogeneous.
+At each longitudinal position, the material properties
+are uniform over the entire cross-section.
 
-The following material properties are adopted from
+The following constituent material properties are reported by
 Murín et al. (2025):
 
 | Material property | Tungsten (clamped end) | Aluminium (free end) |
 |---|---:|---:|
 | Young's modulus | 480 GPa | 69 GPa |
 | Shear modulus | 200 GPa | 26 GPa |
-| Poisson's ratio | 0.20 | 0.33 |
+| Poisson's ratio (reference only) | 0.20 | 0.33 |
 
 ### Continuous geometry and material laws
 
@@ -113,14 +113,25 @@ in pascals, are defined as:
 
 **G(x) = 2.0 × 10¹¹ − 1.74 × 10¹² x**
 
-The local Poisson's ratio ν(x) follows from the isotropic
-elastic constitutive relationship:
+### Constitutive law adopted in this benchmark
 
-**ν(x) = E(x) / [2G(x)] − 1**
+The CSF model adopts an uncoupled two-modulus elastic
+constitutive law.
 
-The Poisson's ratio obtained at the aluminium end is
-approximately 0.326923, consistent with the rounded value
-of 0.33 reported in the reference material properties.
+Young's modulus E(x) governs the normal stress-strain
+relations, while shear modulus G(x) governs the shear
+stress-strain relations.
+
+The constitutive matrix is diagonal:
+
+`C(x) = diag(E(x), E(x), E(x), G(x), G(x), G(x))`
+
+No Poisson coupling is introduced. The isotropic
+relationship between Young's modulus, shear modulus and
+Poisson's ratio is not imposed.
+
+The constituent Poisson ratios reported by Murín et al.
+are included for reference only.
 
 ### Physical model representation
 
